@@ -31,7 +31,7 @@ function Organization() {
       });
 
       if (!response.ok) {
-        setStatus("Status : " + response.status + " - " + response.statusText);
+        alert("Status : " + response.status + " - " + response.statusText);
         throw new Error(response.status + " - " + response.statusText);
       }
 
@@ -55,7 +55,7 @@ function Organization() {
       });
 
       if (!response.ok) {
-        setStatus("Status : " + response.status + " - " + response.statusText);
+        alert("Status : " + response.status + " - " + response.statusText);
         throw new Error(response.status + " - " + response.statusText);
       }
 
@@ -79,7 +79,7 @@ function Organization() {
       });
 
       if (!response.ok) {
-        setStatus("Status : " + response.status + " - " + response.statusText);
+        alert("Status : " + response.status + " - " + response.statusText);
         throw new Error(response.status + " - " + response.statusText);
       }
 
@@ -103,7 +103,7 @@ function Organization() {
       });
 
       if (!response.ok) {
-        setStatus("Status : " + response.status + " - " + response.statusText);
+        alert("Status : " + response.status + " - " + response.statusText);
         throw new Error(response.status + " - " + response.statusText);
       }
 
@@ -146,7 +146,7 @@ function Organization() {
       console.log(response);
 
       if (!response.ok) {
-        setStatus("Status : " + response.status + " - " + response.statusText);
+        alert("Status : " + response.status + " - " + response.statusText);
         throw new Error(response.status + " - " + response.statusText);
       }
     } catch (err) {
