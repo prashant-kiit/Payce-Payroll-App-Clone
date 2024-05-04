@@ -114,12 +114,7 @@ function SalaryComponentAdder() {
 
           <label htmlFor="payType">Pay Type</label>
           <br />
-          <select
-            name="payType"
-            {...register("payType", {
-              required: "Pay Type is required",
-            })}
-          >
+          <select name="payType" {...register("payType")}>
             <option value="fixed">Fixed</option>
             <option value="variable">Variable</option>
           </select>
@@ -127,12 +122,7 @@ function SalaryComponentAdder() {
 
           <label htmlFor="calculationType">Calculation Type</label>
           <br />
-          <select
-            name="calculationType"
-            {...register("calculationType", {
-              required: "Calculation Type is required",
-            })}
-          >
+          <select name="calculationType" {...register("calculationType")}>
             <option value="absolute">Absolute</option>
             <option value="percentage">Percentage</option>
           </select>
