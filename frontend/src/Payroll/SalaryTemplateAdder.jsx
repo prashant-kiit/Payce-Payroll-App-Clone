@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { NavLink } from "react-router-dom";
 
 function SalaryTemplateAdder() {
   console.log("SalaryTemplateAdder Running");
@@ -230,7 +231,6 @@ function SalaryTemplateAdder() {
   }
 
   if (salaryTemplate.isSuccess) {
-    console.log("Checking");
     return (
       <div>
         <p>Salary Template Successful</p>
@@ -241,6 +241,11 @@ function SalaryTemplateAdder() {
         >
           Add Another Salary Template
         </button>
+        <br />
+        <br />
+        <div>
+          <NavLink to="/salaryTemplates">Salary Template List</NavLink>
+        </div>
       </div>
     );
   }
