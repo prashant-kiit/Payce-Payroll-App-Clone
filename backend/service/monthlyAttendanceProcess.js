@@ -1,7 +1,7 @@
 import { connect } from "mongoose";
-import Attendance from "./models/attendance.js";
-import CurrentMonthAttendanceAggregate from "./models/currentMonthAttendanceAggregate.js";
-import CurrentMonthSubmittedAttendanceStaged from "./models/currentMonthSubmittedAttendanceStagedData.js";
+import Attendance from "../models/attendance.js";
+import CurrentMonthAttendanceAggregate from "../models/currentMonthAttendanceAggregate.js";
+import CurrentMonthSubmittedAttendanceStaged from "../models/currentMonthSubmittedAttendanceStagedData.js";
 
 const monthlyAttendanceProcess = async () => {
   try {

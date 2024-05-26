@@ -1,13 +1,22 @@
 import express from "express";
 import cors from "cors";
-import routes from "./routes.js";
-import paySlipGenerator from "./paySlipGenerator.js";
+import organization from "../routes/organization.js";
+import salaryComponent from "../routes/salaryComponent.js";
+import salaryTemplate from "../routes/salaryTemplate.js";
+import employee from "../routes/employee.js";
+import payDrive from "../routes/payDrive.js";
+import paySlipGenerator from "../middleware/paySlipGenerator.js";
 import dbconnect from "./database.js";
 
 const server = express();
 server.use(cors());
 server.use(express.json());
-server.use("/app", routes);
+
+server.use("/app", organization);
+server.use("/app", salaryComponent);
+server.use("/app", salaryTemplate);
+server.use("/app", employee);
+server.use("/app", payDrive);
 server.use("/app", paySlipGenerator);
 
 const hostname = "127.0.0.1";

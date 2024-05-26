@@ -1,10 +1,12 @@
 import { Router } from "express";
 import PDFDocument from "pdfkit";
 import fs from "fs";
-import Employee from "./models/employee.js";
-import Organization from "./models/organization.js";
+import Employee from "../models/employee.js";
+import Organization from "../models/organization.js";
 
 const router = Router();
+
+const path = "../paySlips/";
 
 router.get("/paySlip", async (req, res) => {
   try {
@@ -12,7 +14,7 @@ router.get("/paySlip", async (req, res) => {
     const employees = await Employee.find();
 
     employees.forEach(async (employee) => {
-      await generatePaySlip(organization[0], employee);
+      await generatePaySlip(organization[0], employee, req.query.payTime);
     });
 
     res.status(200).send({ data: "Get Successful" });
@@ -24,7 +26,7 @@ router.get("/paySlip", async (req, res) => {
   }
 });
 
-async function generatePaySlip(organization, employee) {
+async function generatePaySlip(organization, employee, payTime) {
   let salaryComponentsTemp = [
     ["Basic(Rs.)", "absolute", employee.paySlip.basic, employee.paySlip.basic],
   ];
@@ -65,7 +67,7 @@ async function generatePaySlip(organization, employee) {
     ctc: ["Cost to Company", employee.paySlip.ctc],
   };
 
-  generatePDF(paySlip, `paySlips/Pay_Slip_${employee.empId}.pdf`);
+  generatePDF(paySlip, `${path}/${employee.empId}_${payTime}.pdf`);
 }
 
 function generatePDF(paySlip, filename) {

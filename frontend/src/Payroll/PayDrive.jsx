@@ -129,7 +129,7 @@ function PayDrive() {
   const postPayDriveScheduler = async () => {
     const response = await axios.post(
       "http://127.0.0.1:3000/app/payDriveScheduler",
-      { cmd: "node paySlipGeneratorClient.js" },
+      { cmd: "node ../service/paySlipGeneratorClient.js" },
       {
         headers: {
           "Content-Type": "application/json",
