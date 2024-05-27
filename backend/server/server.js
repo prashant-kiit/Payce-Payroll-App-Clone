@@ -7,11 +7,13 @@ import employee from "../routes/employee.js";
 import payDrive from "../routes/payDrive.js";
 import paySlipGenerator from "../middleware/paySlipGenerator.js";
 import dbconnect from "./database.js";
+import security from "../routes/security.js";
 
 const server = express();
 server.use(cors());
 server.use(express.json());
 
+server.use("/app", security);
 server.use("/app", organization);
 server.use("/app", salaryComponent);
 server.use("/app", salaryTemplate);
