@@ -24,12 +24,16 @@ import PayDrive from "./Payroll/PayDrive.jsx";
 import PayHistory from "./Payroll/PayHistory.jsx";
 import PaySlipEditor from "./Payroll/PaySlipEditor.jsx";
 import Register from "./Payroll/Register.jsx";
+import Login from "./Payroll/Login.jsx";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />}>
-      <Route path="" element={<Home />} />
       <Route path="register" element={<Register />} />
+      <Route path="login" element={<Login />} />
+      <Route path="home/">
+        <Route path=":username" element={<Home />} />
+      </Route>
       <Route path="organization" element={<Organization />} />
       <Route path="employees/">
         <Route path="" element={<EmployeeList />} />

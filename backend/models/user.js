@@ -26,6 +26,11 @@ const UserSchema = new Schema({
     type: String,
     required: true,
   },
+  isLogin: {
+    type: Boolean,
+    default: true,
+    required: true,
+  },
 });
 
 const User = model("Users", UserSchema);

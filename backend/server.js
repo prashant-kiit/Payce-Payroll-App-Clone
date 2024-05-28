@@ -1,13 +1,13 @@
 import express from "express";
 import cors from "cors";
-import organization from "../routes/organization.js";
-import salaryComponent from "../routes/salaryComponent.js";
-import salaryTemplate from "../routes/salaryTemplate.js";
-import employee from "../routes/employee.js";
-import payDrive from "../routes/payDrive.js";
-import paySlipGenerator from "../middleware/paySlipGenerator.js";
+import organization from "./routes/organization.js";
+import salaryComponent from "./routes/salaryComponent.js";
+import salaryTemplate from "./routes/salaryTemplate.js";
+import employee from "./routes/employee.js";
+import payDrive from "./routes/payDrive.js";
+import paySlipGenerator from "./middleware/paySlipGenerator.js";
 import dbconnect from "./database.js";
-import security from "../routes/security.js";
+import security from "./routes/security.js";
 
 const server = express();
 server.use(cors());

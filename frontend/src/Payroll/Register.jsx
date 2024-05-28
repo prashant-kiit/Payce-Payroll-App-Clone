@@ -54,7 +54,7 @@ function Register() {
           onSubmit={handleSubmit(() => {
             userPost.mutate();
           })}
-          autocomplete="off"
+          autoComplete="off"
         >
           <label htmlFor="empId">Employee Id </label>
           <input
@@ -144,8 +144,8 @@ function Register() {
           <br />
           <button>Submit</button>
           <br />
-          {userPost.isSuccess && "Submitted Successfully"}
           {userPost.isPending && "Loading"}
+          {userPost.isSuccess && "Submitted Successfully"}
           {userPost.isError && JSON.stringify(userPost.error.message)}
         </form>
       </div>
