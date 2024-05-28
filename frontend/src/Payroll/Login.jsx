@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import axios from "axios";
+import { useContext } from "react";
+import LoginContext from "./context/LoginContext";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -16,6 +18,8 @@ function Login() {
     formState: { errors },
   } = useForm();
   const navigate = useNavigate();
+
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const credentialPost = useMutation({
     mutationFn: async () => {
@@ -41,11 +45,12 @@ function Login() {
     console.log(response);
 
     if (response.data.isLogin) {
-      const username = getValues("username");
+      setIsLoggedIn(response.data.isLogin);
 
+      const username = getValues("username");
       setTimeout(() => {
         navigate(`/home/${username}`);
-      }, 1);
+      }, 0);
     }
 
     reset();

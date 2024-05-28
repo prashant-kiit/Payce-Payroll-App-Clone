@@ -1,10 +1,14 @@
 import { useParams, NavLink } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import axios from "axios";
+import { useContext } from "react";
+import LoginContext from "./context/LoginContext";
 
 function SalaryComponentEditor() {
   console.log("SalaryComponentEditor Renders");
+
   const { name, username } = useParams();
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const {
     register,
@@ -145,66 +149,67 @@ function SalaryComponentEditor() {
     );
   }
 
-  return (
-    <div>
+  if (isLoggedIn)
+    return (
       <div>
-        <h2>Payroll App</h2>
-        <p>EDIT SALARY COMPONENT</p>
+        <div>
+          <h2>Payroll App</h2>
+          <p>EDIT SALARY COMPONENT</p>
+        </div>
+        <div>
+          <form onSubmit={handleSubmit(putSalaryComponent, onError)}>
+            <label htmlFor="name">Component Name</label>
+            <br />
+            <input
+              name="name"
+              {...register("name", {
+                required: "Component Name is required",
+              })}
+              type="text"
+              placeholder="component name"
+              disabled
+            />
+            <br />
+            {errors.name && <p>Error : {`${errors.name.message}`}</p>}
+
+            <label htmlFor="payType">Pay Type</label>
+            <br />
+            <select name="payType" {...register("payType")}>
+              <option value="fixed">Fixed</option>
+              <option value="variable">Variable</option>
+            </select>
+            <br />
+
+            <label htmlFor="calculationType">Calculation Type</label>
+            <br />
+            <select name="calculationType" {...register("calculationType")}>
+              <option value="absolute">Absolute</option>
+              <option value="percentage">Percentage</option>
+            </select>
+            <br />
+
+            <label htmlFor="amount">Amount</label>
+            <br />
+            <input
+              name="amount"
+              {...register("amount", {
+                required: "Amount is required",
+                validate: (value) =>
+                  value >= 0 || "Amount must be equal to or greater than zero",
+              })}
+              type="number"
+              placeholder="amount"
+            />
+            <br />
+            {errors.amount && <p>Error : {errors.amount.message}</p>}
+
+            <button disabled={isSubmitting} type="submit">
+              Submit
+            </button>
+          </form>
+        </div>
       </div>
-      <div>
-        <form onSubmit={handleSubmit(putSalaryComponent, onError)}>
-          <label htmlFor="name">Component Name</label>
-          <br />
-          <input
-            name="name"
-            {...register("name", {
-              required: "Component Name is required",
-            })}
-            type="text"
-            placeholder="component name"
-            disabled
-          />
-          <br />
-          {errors.name && <p>Error : {`${errors.name.message}`}</p>}
-
-          <label htmlFor="payType">Pay Type</label>
-          <br />
-          <select name="payType" {...register("payType")}>
-            <option value="fixed">Fixed</option>
-            <option value="variable">Variable</option>
-          </select>
-          <br />
-
-          <label htmlFor="calculationType">Calculation Type</label>
-          <br />
-          <select name="calculationType" {...register("calculationType")}>
-            <option value="absolute">Absolute</option>
-            <option value="percentage">Percentage</option>
-          </select>
-          <br />
-
-          <label htmlFor="amount">Amount</label>
-          <br />
-          <input
-            name="amount"
-            {...register("amount", {
-              required: "Amount is required",
-              validate: (value) =>
-                value >= 0 || "Amount must be equal to or greater than zero",
-            })}
-            type="number"
-            placeholder="amount"
-          />
-          <br />
-          {errors.amount && <p>Error : {errors.amount.message}</p>}
-
-          <button disabled={isSubmitting} type="submit">
-            Submit
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+    );
 }
 
 export default SalaryComponentEditor;

@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { NavLink, useParams } from "react-router-dom";
+import LoginContext from "./context/LoginContext";
 
 function SalaryTemplateAdder() {
   console.log("SalaryTemplateAdder Running");
 
   const { username } = useParams();
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const [unselectedSalaryComponents, setUnselectedSalaryComponents] = useState(
     []
@@ -253,109 +255,120 @@ function SalaryTemplateAdder() {
   }
 
   // after salaryComponentNames successfully loaded
-  return (
-    <div>
+  if (isLoggedIn)
+    return (
       <div>
-        <h2>Payroll App</h2>
-        <p>ADD SALARY TEMPLATE</p>
-      </div>
-      <div>
-        <label htmlFor="profile">Profile </label>
-        <input
-          id="profile"
-          type="text"
-          placeholder="profile"
-          value={profile}
-          onChange={(event) => {
-            setProfile(event.target.value);
-          }}
-        />{" "}
-        <label htmlFor="basic">Basic {" ($ per month) "}</label>
-        <input
-          id="basic"
-          type="number"
-          placeholder="basic"
-          value={basic}
-          onChange={async (event) => {
-            if (event.target.value < 0) return;
-            setBasic(event.target.value);
-            await calculateCTC(event.target.value);
-          }}
-        />{" "}
-        <label htmlFor="basic">CTC </label>
-        <input id="ctc" type="number" placeholder="ctc" value={ctc} disabled />
-      </div>
-      <hr />
-      <div>
-        <label htmlFor="salaryComponentName">
-          Available Salary Component Name{" "}
-        </label>
-        <select
-          id="salaryComponentName"
-          onChange={(event) => {
-            // console.log(event.target.value);
-            if (event.target.value === "Select") return;
-            salaryComponentSelect.mutate(event.target.value);
-          }}
-        >
-          <option key="Select">Select</option>
-          {salaryComponentNames?.data &&
-            unselectedSalaryComponents?.map((salaryComponentName) => (
-              <option key={salaryComponentName}>{salaryComponentName}</option>
-            ))}
-        </select>
-        <br />
-        {salaryComponentSelect.isLoading && <p>Salary Component Loading...</p>}
-        {salaryComponentSelect.isError && (
-          <p>Error : {JSON.stringify(salaryComponent.error.message)}</p>
-        )}
-      </div>
-      <div>
-        <label htmlFor="selected-components">Selected Salary Components</label>
-        <table id="selected-components">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Pay Type</th>
-              <th>Calculation Type</th>
-              <th>Amount</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {selectedSalaryComponents?.map((salaryComponent) => (
-              <tr key={salaryComponent._id}>
-                <td>{salaryComponent.name}</td>
-                <td>{salaryComponent.payType}</td>
-                <td>{salaryComponent.calculationType}</td>
-                <td>{salaryComponent.amount}</td>
-                <td>
-                  <button
-                    onClick={() => {
-                      salaryComponentUnselect.mutate(salaryComponent);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+        <div>
+          <h2>Payroll App</h2>
+          <p>ADD SALARY TEMPLATE</p>
+        </div>
+        <div>
+          <label htmlFor="profile">Profile </label>
+          <input
+            id="profile"
+            type="text"
+            placeholder="profile"
+            value={profile}
+            onChange={(event) => {
+              setProfile(event.target.value);
+            }}
+          />{" "}
+          <label htmlFor="basic">Basic {" ($ per month) "}</label>
+          <input
+            id="basic"
+            type="number"
+            placeholder="basic"
+            value={basic}
+            onChange={async (event) => {
+              if (event.target.value < 0) return;
+              setBasic(event.target.value);
+              await calculateCTC(event.target.value);
+            }}
+          />{" "}
+          <label htmlFor="basic">CTC </label>
+          <input
+            id="ctc"
+            type="number"
+            placeholder="ctc"
+            value={ctc}
+            disabled
+          />
+        </div>
+        <hr />
+        <div>
+          <label htmlFor="salaryComponentName">
+            Available Salary Component Name{" "}
+          </label>
+          <select
+            id="salaryComponentName"
+            onChange={(event) => {
+              // console.log(event.target.value);
+              if (event.target.value === "Select") return;
+              salaryComponentSelect.mutate(event.target.value);
+            }}
+          >
+            <option key="Select">Select</option>
+            {salaryComponentNames?.data &&
+              unselectedSalaryComponents?.map((salaryComponentName) => (
+                <option key={salaryComponentName}>{salaryComponentName}</option>
+              ))}
+          </select>
+          <br />
+          {salaryComponentSelect.isLoading && (
+            <p>Salary Component Loading...</p>
+          )}
+          {salaryComponentSelect.isError && (
+            <p>Error : {JSON.stringify(salaryComponent.error.message)}</p>
+          )}
+        </div>
+        <div>
+          <label htmlFor="selected-components">
+            Selected Salary Components
+          </label>
+          <table id="selected-components">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Pay Type</th>
+                <th>Calculation Type</th>
+                <th>Amount</th>
+                <th>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {selectedSalaryComponents?.map((salaryComponent) => (
+                <tr key={salaryComponent._id}>
+                  <td>{salaryComponent.name}</td>
+                  <td>{salaryComponent.payType}</td>
+                  <td>{salaryComponent.calculationType}</td>
+                  <td>{salaryComponent.amount}</td>
+                  <td>
+                    <button
+                      onClick={() => {
+                        salaryComponentUnselect.mutate(salaryComponent);
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <hr />
+        <div>
+          <button
+            onClick={() => {
+              if (profile === "") alert("Profile must be filled");
+              salaryTemplate.mutate();
+            }}
+          >
+            Submit
+          </button>
+        </div>
       </div>
-      <hr />
-      <div>
-        <button
-          onClick={() => {
-            if (profile === "") alert("Profile must be filled");
-            salaryTemplate.mutate();
-          }}
-        >
-          Submit
-        </button>
-      </div>
-    </div>
-  );
+    );
 }
 
 export default SalaryTemplateAdder;

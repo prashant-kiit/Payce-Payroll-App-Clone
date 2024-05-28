@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useContext } from "react";
 import ReactDOM from "react-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import LoginContext from "./context/LoginContext";
 
 function PaySlipEditor({
   isOpen,
@@ -12,6 +13,8 @@ function PaySlipEditor({
   setPaySlip,
 }) {
   console.log("PaySlip Editor Running");
+
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const salaryComponentSelect = useMutation({
     mutationFn: async (salaryComponentName) => {
@@ -139,96 +142,97 @@ function PaySlipEditor({
     return <></>;
   }
 
-  return ReactDOM.createPortal(
-    <div>
-      <div>
-        <hr />
-        <p>PAYSLIP EDITOR</p>
-      </div>
+  if (isLoggedIn)
+    return ReactDOM.createPortal(
       <div>
         <div>
-          <label htmlFor="profile">Profile </label>
-          <input id="profile" value={paySlip.profile} disabled />
-          <label htmlFor="basic"> Basics {" ($ per month) "}</label>
-          <input
-            id="basic"
-            value={paySlip.basic}
-            onChange={async (event) => {
-              if (event.target.value < 0) return;
-              salaryComponentCalculate.mutate(event.target.value);
-            }}
-          />
-          <label htmlFor="ctc"> CTC </label>
-          <input id="ctc" value={paySlip.ctc} disabled />
+          <hr />
+          <p>PAYSLIP EDITOR</p>
         </div>
-        <br />
         <div>
-          <label htmlFor="salaryComponentName">
-            Available Salary Component Name{" "}
-          </label>
-          <select
-            id="salaryComponentName"
-            onChange={(event) => {
-              if (event.target.value === "Select") return;
-              salaryComponentSelect.mutate(event.target.value);
+          <div>
+            <label htmlFor="profile">Profile </label>
+            <input id="profile" value={paySlip.profile} disabled />
+            <label htmlFor="basic"> Basics {" ($ per month) "}</label>
+            <input
+              id="basic"
+              value={paySlip.basic}
+              onChange={async (event) => {
+                if (event.target.value < 0) return;
+                salaryComponentCalculate.mutate(event.target.value);
+              }}
+            />
+            <label htmlFor="ctc"> CTC </label>
+            <input id="ctc" value={paySlip.ctc} disabled />
+          </div>
+          <br />
+          <div>
+            <label htmlFor="salaryComponentName">
+              Available Salary Component Name{" "}
+            </label>
+            <select
+              id="salaryComponentName"
+              onChange={(event) => {
+                if (event.target.value === "Select") return;
+                salaryComponentSelect.mutate(event.target.value);
+              }}
+            >
+              <option key="Select">Select</option>
+              {unselectedSalaryComponents.map((salaryComponentName) => (
+                <option key={salaryComponentName}>{salaryComponentName}</option>
+              ))}
+            </select>
+          </div>
+          <br />
+          <div>
+            <label htmlFor="selected-components">
+              Selected Salary Components
+            </label>
+            <table id="selected-components">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Pay Type</th>
+                  <th>Calculation Type</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paySlip.salaryComponents.map((salaryComponent) => (
+                  <tr key={salaryComponent._id}>
+                    <td>{salaryComponent.name}</td>
+                    <td>{salaryComponent.payType}</td>
+                    <td>{salaryComponent.calculationType}</td>
+                    <td>{salaryComponent.amount}</td>
+                    <td>
+                      <button
+                        onClick={() => {
+                          salaryComponentUnselect.mutate(salaryComponent);
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <button
+            onClick={() => {
+              console.log(paySlip);
+              setIsOpen(false);
             }}
           >
-            <option key="Select">Select</option>
-            {unselectedSalaryComponents.map((salaryComponentName) => (
-              <option key={salaryComponentName}>{salaryComponentName}</option>
-            ))}
-          </select>
+            Save PaySlip
+          </button>
         </div>
-        <br />
-        <div>
-          <label htmlFor="selected-components">
-            Selected Salary Components
-          </label>
-          <table id="selected-components">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Pay Type</th>
-                <th>Calculation Type</th>
-                <th>Amount</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paySlip.salaryComponents.map((salaryComponent) => (
-                <tr key={salaryComponent._id}>
-                  <td>{salaryComponent.name}</td>
-                  <td>{salaryComponent.payType}</td>
-                  <td>{salaryComponent.calculationType}</td>
-                  <td>{salaryComponent.amount}</td>
-                  <td>
-                    <button
-                      onClick={() => {
-                        salaryComponentUnselect.mutate(salaryComponent);
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div>
-        <button
-          onClick={() => {
-            console.log(paySlip);
-            setIsOpen(false);
-          }}
-        >
-          Save PaySlip
-        </button>
-      </div>
-    </div>,
-    document.getElementById("paySlipPopUp")
-  );
+      </div>,
+      document.getElementById("paySlipPopUp")
+    );
 }
 
 export default PaySlipEditor;

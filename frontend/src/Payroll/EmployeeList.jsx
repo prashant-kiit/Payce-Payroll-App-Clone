@@ -1,9 +1,11 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useContext } from "react";
 import axios from "axios";
 import { NavLink, useParams } from "react-router-dom";
+import LoginContext from "./context/LoginContext";
 
 function EmployeeList() {
   const { username } = useParams();
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
   // all employees
   const [employees, setEmployees] = useState([]);
   // all employees details (unique)
@@ -155,210 +157,213 @@ function EmployeeList() {
     [empId]
   );
 
-  return (
-    <>
-      <div>
-        <h2>Payroll App</h2>
-        <p>EMPLOYEE LIST</p>
-      </div>
-      <div>
-        <NavLink to={`/home/${username}/employees/add`}>Add Employee</NavLink>
-      </div>
-      <br />
-      <div>
-        <table key={"emptable"}>
-          <tbody>
-            <tr key={"header"}>
-              <th key={"idheader"}>Emp Id</th>
-              <th key={"nameheader"}>Name</th>
-              <th key={"desiheader"}>Designation</th>
-              <th key={"deptheader"}>Department</th>
-              <th key={"emailheader"}>Email</th>
-              <th key={"ctcheader"}>Cost To Company</th>
-              <th key={"buttonheader"}>Action</th>
-            </tr>
-            <tr key={"headerFilter"}>
-              <th key={"idheaderFilter"}>
-                <select
-                  type="text"
-                  key={"idheaderFilterSelect"}
-                  value={empId}
-                  onChange={(e) => {
-                    setEmpId(e.target.value);
-                  }}
-                >
-                  <option></option>
-                  {empIds.map((empId) => (
-                    <option key={empId} value={empId}>
-                      {empId}
-                    </option>
-                  ))}
-                </select>
-              </th>
-              <th key={"nameheaderFilter"}>
-                <select
-                  type="text"
-                  key={"nameheaderFilterSelect"}
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                  }}
-                >
-                  <option></option>
-                  {names.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </th>
-              <th key={"desiheaderFilter"}>
-                <select
-                  type="text"
-                  key={"desiheaderFilterSelect"}
-                  value={designation}
-                  onChange={(e) => {
-                    setDesignation(e.target.value);
-                  }}
-                >
-                  <option></option>
-                  {designations.map((designation) => (
-                    <option key={designation} value={designation}>
-                      {designation}
-                    </option>
-                  ))}
-                </select>
-              </th>
-              <th key={"deptheaderFilter"}>
-                <select
-                  type="text"
-                  key={"deptheaderFilterSelect"}
-                  value={department}
-                  onChange={(e) => {
-                    setDepartment(e.target.value);
-                  }}
-                >
-                  <option></option>
-                  {departments.map((department) => (
-                    <option key={department} value={department}>
-                      {department}
-                    </option>
-                  ))}
-                </select>
-              </th>
-              <th key={"emailheaderFilter"}>
-                <select
-                  type="text"
-                  key={"emailheaderFilterSelect"}
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                  }}
-                >
-                  <option></option>
-                  {emails.map((email) => (
-                    <option key={email} value={email}>
-                      {email}
-                    </option>
-                  ))}
-                </select>
-              </th>
-              <th key={"ctcheaderFilter"}>
-                <input
-                  type="number"
-                  key="minctc"
-                  value={minCTC}
-                  onChange={(e) => {
-                    if (/^\d+$/.test(e.target.value)) {
-                      setMinCTC(Number(e.target.value));
-                    } else if (e.target.value === "") {
-                      setMinCTC(e.target.value);
-                    } else {
-                      alert("Only Postive Numbers are allowed");
-                    }
-                  }}
-                />
-                <br />
-                <input
-                  type="number"
-                  key="maxctc"
-                  value={maxCTC}
-                  onChange={(e) => {
-                    if (/^\d+$/.test(e.target.value)) {
-                      setMaxCTC(Number(e.target.value));
-                    } else if (e.target.value === "") {
-                      setMaxCTC(e.target.value);
-                    } else {
-                      alert("Only Postive Numbers are allowed");
-                    }
-                  }}
-                />
-              </th>
-              <th key={"buttonheaderFilterClear"}>
-                <button
-                  key="filterbutton"
-                  onClick={() => {
-                    setFilterTrigger(filterTrigger + 1);
-                  }}
-                >
-                  Filter
-                </button>
-                <br />
-                <button
-                  key="clearbutton"
-                  onClick={() => {
-                    setEmpId("");
-                    setName("");
-                    setDepartment("");
-                    setDesignation("");
-                    setEmail("");
-                    setMinCTC("");
-                    setMaxCTC("");
-                    window.location.reload();
-                  }}
-                >
-                  Clear
-                </button>
-              </th>
-            </tr>
-            {employees.map((employee) => (
-              <tr key={`row${employee.empId}`}>
-                <td key={`id${employee.empId}`}>
-                  {" "}
-                  <NavLink
-                    key={`navlink${employee.empId}`}
-                    to={`/employees/${employee.empId}`}
+  if (isLoggedIn)
+    return (
+      <>
+        <div>
+          <h2>Payroll App</h2>
+          <p>EMPLOYEE LIST</p>
+        </div>
+        <div>
+          <NavLink to={`/home/${username}/employees/add`}>Add Employee</NavLink>
+        </div>
+        <br />
+        <div>
+          <table key={"emptable"}>
+            <tbody>
+              <tr key={"header"}>
+                <th key={"idheader"}>Emp Id</th>
+                <th key={"nameheader"}>Name</th>
+                <th key={"desiheader"}>Designation</th>
+                <th key={"deptheader"}>Department</th>
+                <th key={"emailheader"}>Email</th>
+                <th key={"ctcheader"}>Cost To Company</th>
+                <th key={"buttonheader"}>Action</th>
+              </tr>
+              <tr key={"headerFilter"}>
+                <th key={"idheaderFilter"}>
+                  <select
+                    type="text"
+                    key={"idheaderFilterSelect"}
+                    value={empId}
+                    onChange={(e) => {
+                      setEmpId(e.target.value);
+                    }}
                   >
-                    {employee.empId}
-                  </NavLink>
-                </td>
-                <td key={`name${employee.empId}`}>{employee.name}</td>
-                <td key={`desi${employee.empId}`}>{employee.designation}</td>
-                <td key={`dept${employee.empId}`}>{employee.department}</td>
-                <td key={`email${employee.empId}`}>{employee.email}</td>
-                <td key={`ctc${employee.empId}`}>${employee.ctc} per month</td>
-                <td key={`action${employee.empId}`}>
+                    <option></option>
+                    {empIds.map((empId) => (
+                      <option key={empId} value={empId}>
+                        {empId}
+                      </option>
+                    ))}
+                  </select>
+                </th>
+                <th key={"nameheaderFilter"}>
+                  <select
+                    type="text"
+                    key={"nameheaderFilterSelect"}
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                    }}
+                  >
+                    <option></option>
+                    {names.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </th>
+                <th key={"desiheaderFilter"}>
+                  <select
+                    type="text"
+                    key={"desiheaderFilterSelect"}
+                    value={designation}
+                    onChange={(e) => {
+                      setDesignation(e.target.value);
+                    }}
+                  >
+                    <option></option>
+                    {designations.map((designation) => (
+                      <option key={designation} value={designation}>
+                        {designation}
+                      </option>
+                    ))}
+                  </select>
+                </th>
+                <th key={"deptheaderFilter"}>
+                  <select
+                    type="text"
+                    key={"deptheaderFilterSelect"}
+                    value={department}
+                    onChange={(e) => {
+                      setDepartment(e.target.value);
+                    }}
+                  >
+                    <option></option>
+                    {departments.map((department) => (
+                      <option key={department} value={department}>
+                        {department}
+                      </option>
+                    ))}
+                  </select>
+                </th>
+                <th key={"emailheaderFilter"}>
+                  <select
+                    type="text"
+                    key={"emailheaderFilterSelect"}
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                    }}
+                  >
+                    <option></option>
+                    {emails.map((email) => (
+                      <option key={email} value={email}>
+                        {email}
+                      </option>
+                    ))}
+                  </select>
+                </th>
+                <th key={"ctcheaderFilter"}>
+                  <input
+                    type="number"
+                    key="minctc"
+                    value={minCTC}
+                    onChange={(e) => {
+                      if (/^\d+$/.test(e.target.value)) {
+                        setMinCTC(Number(e.target.value));
+                      } else if (e.target.value === "") {
+                        setMinCTC(e.target.value);
+                      } else {
+                        alert("Only Postive Numbers are allowed");
+                      }
+                    }}
+                  />
+                  <br />
+                  <input
+                    type="number"
+                    key="maxctc"
+                    value={maxCTC}
+                    onChange={(e) => {
+                      if (/^\d+$/.test(e.target.value)) {
+                        setMaxCTC(Number(e.target.value));
+                      } else if (e.target.value === "") {
+                        setMaxCTC(e.target.value);
+                      } else {
+                        alert("Only Postive Numbers are allowed");
+                      }
+                    }}
+                  />
+                </th>
+                <th key={"buttonheaderFilterClear"}>
                   <button
-                    key={`delete${employee.empId}`}
-                    onClick={async () => {
-                      await deleteEmployee(employee.empId);
+                    key="filterbutton"
+                    onClick={() => {
+                      setFilterTrigger(filterTrigger + 1);
+                    }}
+                  >
+                    Filter
+                  </button>
+                  <br />
+                  <button
+                    key="clearbutton"
+                    onClick={() => {
+                      setEmpId("");
+                      setName("");
+                      setDepartment("");
+                      setDesignation("");
+                      setEmail("");
+                      setMinCTC("");
+                      setMaxCTC("");
                       window.location.reload();
                     }}
                   >
-                    Delete
+                    Clear
                   </button>
-                </td>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <div>
-          <br />
-          <NavLink to={`/home/${username}`}>Home</NavLink>
+              {employees.map((employee) => (
+                <tr key={`row${employee.empId}`}>
+                  <td key={`id${employee.empId}`}>
+                    {" "}
+                    <NavLink
+                      key={`navlink${employee.empId}`}
+                      to={`/home/${username}/employees/${employee.empId}`}
+                    >
+                      {employee.empId}
+                    </NavLink>
+                  </td>
+                  <td key={`name${employee.empId}`}>{employee.name}</td>
+                  <td key={`desi${employee.empId}`}>{employee.designation}</td>
+                  <td key={`dept${employee.empId}`}>{employee.department}</td>
+                  <td key={`email${employee.empId}`}>{employee.email}</td>
+                  <td key={`ctc${employee.empId}`}>
+                    ${employee.ctc} per month
+                  </td>
+                  <td key={`action${employee.empId}`}>
+                    <button
+                      key={`delete${employee.empId}`}
+                      onClick={async () => {
+                        await deleteEmployee(employee.empId);
+                        window.location.reload();
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div>
+            <br />
+            <NavLink to={`/home/${username}`}>Home</NavLink>
+          </div>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
 }
 
 export default EmployeeList;

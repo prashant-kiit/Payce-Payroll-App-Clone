@@ -52,24 +52,26 @@ router.post("/login", async (req, res) => {
   }
 });
 
-router.get("/loginStatus/:username", async (req, res) => {
-  try {
-    const user = await User.find({ username: req.params.username });
+// router.get("/loginStatus/:username", async (req, res) => {
+//   try {
+//     const user = await User.find({ username: req.params.username });
 
-    console.log(user);
+//     console.log(user);
 
-    res.status(200).send({ isLogin: user[0].isLogin });
-  } catch (error) {
-    console.log("Server-Error");
-    console.log(error);
-    res.status(500).send({ data: "Get Failure : " + error });
-  }
-});
+//     res.status(200).send({ isLogin: user[0].isLogin });
+//   } catch (error) {
+//     console.log("Server-Error");
+//     console.log(error);
+//     res.status(500).send({ data: "Get Failure : " + error });
+//   }
+// });
 
 router.post("/loginStatus/:username", async (req, res) => {
   try {
     const user = await User.findOneAndUpdate(
-      { username: req.params.username },
+      {
+        username: req.params.username,
+      },
       {
         isLogin: req.body.isLogin,
       },

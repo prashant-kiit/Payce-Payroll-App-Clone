@@ -1,38 +1,19 @@
+import { useContext } from "react";
+import { NavLink, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import LoginContext from "./context/LoginContext";
 
 function Home() {
   const { username } = useParams();
 
-  const isLoginGet = useQuery({
-    queryKey: ["isLoginGet", username],
-    queryFn: async () => {
-      return await getIsLogin();
-    },
-  });
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const isLoginPost = useMutation({
     mutationFn: async () => {
-      return await postIsLogin();
+      await postIsLogin();
     },
   });
-
-  const getIsLogin = async () => {
-    const response = await axios.get(
-      `http://127.0.0.1:3000/app/loginStatus/${username}`,
-      {
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-      }
-    );
-
-    console.log(response.data.isLogin);
-
-    return response.data.isLogin;
-  };
 
   const postIsLogin = async () => {
     const response = await axios.post(
@@ -49,19 +30,20 @@ function Home() {
 
     console.log(response.data.isLogin);
 
-    return response.data.isLogin;
+    setIsLoggedIn(response.data.isLogin);
   };
 
-  if (isLoginGet.data)
+  if (isLoggedIn)
     return (
       <div>
         <div>
           <h2>Payroll App</h2>
           <p>Hi {username}, Welcome Home</p>
         </div>
-        <div> Go to below Links : </div>
         <div>
-          <br />
+          <p>Go to below Links :</p>
+        </div>
+        <div>
           <NavLink to={`/home/${username}/organization`}>Organization</NavLink>
           <br />
           <NavLink to={`/home/${username}/salaryComponents`}>
@@ -79,9 +61,7 @@ function Home() {
           <br />
           <button
             onClick={() => {
-              console.log("checker");
               isLoginPost.mutate();
-              window.location.reload();
             }}
           >
             Logout

@@ -1,10 +1,13 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useContext } from "react";
 import { NavLink, useParams } from "react-router-dom";
 import PaySlipEditor from "./PaySlipEditor";
 import axios from "axios";
+import LoginContext from "./context/LoginContext";
 
 function EmployeeAdder() {
   const { username } = useParams();
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+
   const [empId, setEmpId] = useState("");
   const [name, setName] = useState("");
   const [education, setEducation] = useState("");
@@ -371,255 +374,258 @@ function EmployeeAdder() {
     );
   }
 
-  return (
-    <div>
+  if (isLoggedIn)
+    return (
       <div>
-        <h2>Payroll App</h2>
-        <p>ADD EMPLOYEEE</p>
-      </div>
-      <div>
-        <label name="empId">Employee Id*</label>{" "}
-        <input
-          type="text"
-          name="empId"
-          key={"1"}
-          value={empId}
-          disabled={lock}
-          onChange={(e) => {
-            setEmpId(e.target.value);
-          }}
-        />
-        <br />
-        <label htmlFor="name">Name*</label>{" "}
-        <input
-          type="text"
-          name="name"
-          key={"2"}
-          value={name}
-          disabled={lock}
-          onChange={(e) => {
-            setName(e.target.value);
-          }}
-        />
-        <br />
-        <label htmlFor="education">Education*</label>{" "}
-        <select
-          type="text"
-          name="education"
-          key={"3"}
-          value={education}
-          disabled={lock}
-          onChange={(e) => {
-            setEducation(e.target.value);
-          }}
-        >
-          {educations.map((education) => (
-            <option key={education.id} value={education.name}>
-              {education.name}
-            </option>
-          ))}
-        </select>
-        <br />
-        <label htmlFor="designation">Designation*</label>{" "}
-        <select
-          type="text"
-          name="designation"
-          key={"4"}
-          value={designation}
-          disabled={lock}
-          onChange={async (e) => {
-            let currentPaySlip = await setDesignationCTC(e.target.value);
-            await getSalaryComponentNames(currentPaySlip);
-          }}
-        >
-          {designations.map((designation) => (
-            <option key={designation} value={designation}>
-              {designation}
-            </option>
-          ))}
-        </select>
-        {designation && (
-          <button
+        <div>
+          <h2>Payroll App</h2>
+          <p>ADD EMPLOYEEE</p>
+        </div>
+        <div>
+          <label name="empId">Employee Id*</label>{" "}
+          <input
+            type="text"
+            name="empId"
+            key={"1"}
+            value={empId}
             disabled={lock}
-            onClick={() => {
-              setIsOpen(true);
+            onChange={(e) => {
+              setEmpId(e.target.value);
+            }}
+          />
+          <br />
+          <label htmlFor="name">Name*</label>{" "}
+          <input
+            type="text"
+            name="name"
+            key={"2"}
+            value={name}
+            disabled={lock}
+            onChange={(e) => {
+              setName(e.target.value);
+            }}
+          />
+          <br />
+          <label htmlFor="education">Education*</label>{" "}
+          <select
+            type="text"
+            name="education"
+            key={"3"}
+            value={education}
+            disabled={lock}
+            onChange={(e) => {
+              setEducation(e.target.value);
             }}
           >
-            {" "}
-            Edit PaySlip
-          </button>
-        )}
-        <PaySlipEditor
-          profile={designation}
-          unselectedSalaryComponents={unselectedSalaryComponents}
-          setUnselectedSalaryComponents={(unselectedSalaryComponents) => {
-            setUnselectedSalaryComponents(unselectedSalaryComponents);
-          }}
-          isOpen={isOpen}
-          setIsOpen={(isOpen) => {
-            setIsOpen(isOpen);
-          }}
-          paySlip={paySlip}
-          setPaySlip={(paySlip) => {
-            setPaySlip(paySlip);
-          }}
-        />
-        <br />
-        <label htmlFor="doj">Date Of Joining*</label>{" "}
-        <input
-          type="date"
-          name="doj"
-          key={"5"}
-          value={doj}
-          disabled={lock}
-          onChange={(e) => {
-            const currentDate = new Date();
-            const selectedDate = new Date(e.target.value);
-            if (selectedDate <= currentDate) {
-              const year = selectedDate.getFullYear();
-              const month = selectedDate.getMonth() + 1;
-              const date = selectedDate.getDate();
-              const formattedDate =
-                year +
-                "-" +
-                (month.toString().length === 1 ? "0" + month : month) +
-                "-" +
-                (date.toString().length === 1 ? "0" + date : date);
-              setDOJ(formattedDate);
-            } else {
-              alert("Cannot enter future date");
-            }
-          }}
-        />
-        <br />
-        <label htmlFor="location">Location*</label>{" "}
-        <select
-          type="text"
-          name="location"
-          key={"6"}
-          value={location}
-          disabled={lock}
-          onChange={(e) => {
-            setLocation(e.target.value);
-          }}
-        >
-          {locations.map((location) => (
-            <option key={location.id} value={location.name}>
-              {location.name}
-            </option>
-          ))}
-        </select>
-        <br />
-        <label htmlFor="department">Department*</label>{" "}
-        <select
-          type="text"
-          name="department"
-          key={"7"}
-          value={department}
-          disabled={lock}
-          onChange={(e) => {
-            setDepartment(e.target.value);
-          }}
-        >
-          {departments.map((department) => (
-            <option key={department.id} value={department.name}>
-              {department.name}
-            </option>
-          ))}
-        </select>
-        <br />
-        <label htmlFor="dialCode">Dial Code*</label>{" "}
-        <select
-          type="text"
-          name="dialCode"
-          key={"8"}
-          value={dialCode}
-          disabled={lock}
-          onChange={(e) => {
-            setDialCode(e.target.value);
-          }}
-        >
-          {dialCodes.map((dialCode) => (
-            <option key={dialCode.country} value={dialCode.dialCode}>
-              {dialCode.dialCode}
-            </option>
-          ))}
-        </select>
-        <br />
-        <label htmlFor="phone">Phone*</label>{" "}
-        <input
-          type="text"
-          name="phone"
-          key={"9"}
-          value={phone}
-          disabled={lock}
-          onChange={(e) => {
-            setPhone(e.target.value);
-          }}
-        />
-        <br />
-        <label htmlFor="email">Email*</label>{" "}
-        <input
-          type="text"
-          name="email"
-          key={"10"}
-          value={email}
-          disabled={lock}
-          onChange={(e) => {
-            setEmail(e.target.value);
-          }}
-        />
-        <br />
-        <label htmlFor="ctc">Cost To Company {"(in $ per month)"}*</label>{" "}
-        <input
-          type="number"
-          name="ctc"
-          key={"11"}
-          value={paySlip.ctc ?? 0}
-          disabled
-        />
-        <br />
-        <button
-          type="submit"
-          name="submit-button"
-          onClick={async () => {
-            if (
-              empId === "" ||
-              name === "" ||
-              education === "" ||
-              designation === "" ||
-              doj === "" ||
-              location === "" ||
-              department === "" ||
-              dialCode === "" ||
-              phone === "" ||
-              email === ""
-            ) {
-              alert("Please fill the mandatory fields");
-            } else {
-              if (lock) {
-                await postEmployee();
+            {educations.map((education) => (
+              <option key={education.id} value={education.name}>
+                {education.name}
+              </option>
+            ))}
+          </select>
+          <br />
+          <label htmlFor="designation">Designation*</label>{" "}
+          <select
+            type="text"
+            name="designation"
+            key={"4"}
+            value={designation}
+            disabled={lock}
+            onChange={async (e) => {
+              let currentPaySlip = await setDesignationCTC(e.target.value);
+              await getSalaryComponentNames(currentPaySlip);
+            }}
+          >
+            {designations.map((designation) => (
+              <option key={designation} value={designation}>
+                {designation}
+              </option>
+            ))}
+          </select>
+          {designation && (
+            <button
+              disabled={lock}
+              onClick={() => {
+                setIsOpen(true);
+              }}
+            >
+              {" "}
+              Edit PaySlip
+            </button>
+          )}
+          <PaySlipEditor
+            profile={designation}
+            unselectedSalaryComponents={unselectedSalaryComponents}
+            setUnselectedSalaryComponents={(unselectedSalaryComponents) => {
+              setUnselectedSalaryComponents(unselectedSalaryComponents);
+            }}
+            isOpen={isOpen}
+            setIsOpen={(isOpen) => {
+              setIsOpen(isOpen);
+            }}
+            paySlip={paySlip}
+            setPaySlip={(paySlip) => {
+              setPaySlip(paySlip);
+            }}
+          />
+          <br />
+          <label htmlFor="doj">Date Of Joining*</label>{" "}
+          <input
+            type="date"
+            name="doj"
+            key={"5"}
+            value={doj}
+            disabled={lock}
+            onChange={(e) => {
+              const currentDate = new Date();
+              const selectedDate = new Date(e.target.value);
+              if (selectedDate <= currentDate) {
+                const year = selectedDate.getFullYear();
+                const month = selectedDate.getMonth() + 1;
+                const date = selectedDate.getDate();
+                const formattedDate =
+                  year +
+                  "-" +
+                  (month.toString().length === 1 ? "0" + month : month) +
+                  "-" +
+                  (date.toString().length === 1 ? "0" + date : date);
+                setDOJ(formattedDate);
               } else {
-                alert("Save the form and the PaySlip before submitting");
+                alert("Cannot enter future date");
               }
-            }
-          }}
-        >
-          Add Employee
-        </button>{" "}
-        <button
-          type="submit"
-          name="edit/save-button"
-          onClick={() => {
-            if (!isOpen) setLock(!lock);
-            else alert("Save the PaySlip before saving the form");
-          }}
-        >
-          {lock ? "Edit" : "Save"}
-        </button>
+            }}
+          />
+          <br />
+          <label htmlFor="location">Location*</label>{" "}
+          <select
+            type="text"
+            name="location"
+            key={"6"}
+            value={location}
+            disabled={lock}
+            onChange={(e) => {
+              setLocation(e.target.value);
+            }}
+          >
+            {locations.map((location) => (
+              <option key={location.id} value={location.name}>
+                {location.name}
+              </option>
+            ))}
+          </select>
+          <br />
+          <label htmlFor="department">Department*</label>{" "}
+          <select
+            type="text"
+            name="department"
+            key={"7"}
+            value={department}
+            disabled={lock}
+            onChange={(e) => {
+              setDepartment(e.target.value);
+            }}
+          >
+            {departments.map((department) => (
+              <option key={department.id} value={department.name}>
+                {department.name}
+              </option>
+            ))}
+          </select>
+          <br />
+          <label htmlFor="dialCode">Dial Code*</label>{" "}
+          <select
+            type="text"
+            name="dialCode"
+            key={"8"}
+            value={dialCode}
+            disabled={lock}
+            onChange={(e) => {
+              setDialCode(e.target.value);
+            }}
+          >
+            {dialCodes.map((dialCode) => (
+              <option key={dialCode.country} value={dialCode.dialCode}>
+                {dialCode.dialCode}
+              </option>
+            ))}
+          </select>
+          <br />
+          <label htmlFor="phone">Phone*</label>{" "}
+          <input
+            type="text"
+            name="phone"
+            key={"9"}
+            value={phone}
+            disabled={lock}
+            onChange={(e) => {
+              setPhone(e.target.value);
+            }}
+          />
+          <br />
+          <label htmlFor="email">Email*</label>{" "}
+          <input
+            type="text"
+            name="email"
+            key={"10"}
+            value={email}
+            disabled={lock}
+            onChange={(e) => {
+              setEmail(e.target.value);
+            }}
+          />
+          <br />
+          <label htmlFor="ctc">
+            Cost To Company {"(in $ per month)"}*
+          </label>{" "}
+          <input
+            type="number"
+            name="ctc"
+            key={"11"}
+            value={paySlip.ctc ?? 0}
+            disabled
+          />
+          <br />
+          <button
+            type="submit"
+            name="submit-button"
+            onClick={async () => {
+              if (
+                empId === "" ||
+                name === "" ||
+                education === "" ||
+                designation === "" ||
+                doj === "" ||
+                location === "" ||
+                department === "" ||
+                dialCode === "" ||
+                phone === "" ||
+                email === ""
+              ) {
+                alert("Please fill the mandatory fields");
+              } else {
+                if (lock) {
+                  await postEmployee();
+                } else {
+                  alert("Save the form and the PaySlip before submitting");
+                }
+              }
+            }}
+          >
+            Add Employee
+          </button>{" "}
+          <button
+            type="submit"
+            name="edit/save-button"
+            onClick={() => {
+              if (!isOpen) setLock(!lock);
+              else alert("Save the PaySlip before saving the form");
+            }}
+          >
+            {lock ? "Edit" : "Save"}
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
 }
 
 export default EmployeeAdder;

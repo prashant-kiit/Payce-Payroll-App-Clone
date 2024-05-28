@@ -26,6 +26,7 @@ import PaySlipEditor from "./Payroll/PaySlipEditor.jsx";
 import Register from "./Payroll/Register.jsx";
 import Login from "./Payroll/Login.jsx";
 import Root from "./Payroll/Root.jsx";
+import LoginContextProvider from "./Payroll/context/LoginContextProvider.jsx";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -73,8 +74,9 @@ const queryClient = new QueryClient();
 ReactDOM.createRoot(document.getElementById("root")).render(
   //<React.StrictMode>
   <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
+    <LoginContextProvider>
+      <RouterProvider router={router} />
+    </LoginContextProvider>
   </QueryClientProvider>
-  // <SalaryComponent />
   //</React.StrictMode>,
 );

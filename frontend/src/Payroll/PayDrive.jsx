@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import EmployeePayActionOuter from "./EmployeePayActionOuter";
+import LoginContext from "./context/LoginContext";
 
 const monthDayCount = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -19,6 +20,7 @@ function PayDrive() {
   console.log("Pay Drive Running");
 
   const { username } = useParams();
+  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
 
   const [totalPayment, setTotalPayment] = useState(0);
   const [totalEmployee, setTotalEmployee] = useState(0);
@@ -142,111 +144,112 @@ function PayDrive() {
     console.log(response);
   };
 
-  return (
-    <div>
+  if (isLoggedIn)
+    return (
       <div>
-        <h2>Payroll App</h2>
-        <p>PAY DRIVE</p>
-      </div>
-      {payDriveAndEmployeesGet.data && (
         <div>
-          <label htmlFor="totalPayment">Total Payment </label>
-          <input
-            type="number"
-            id="totalPayment"
-            value={totalPayment}
-            disabled
-          />
-          <label htmlFor="totalEmployee"> Total Employee </label>
-          <input
-            type="number"
-            id="totalEmployee"
-            value={totalEmployee}
-            disabled
-          />
-          <label htmlFor="payDay"> Next Pay Day </label>
-          <input
-            type="date"
-            id="payDay"
-            value={payDay}
-            onChange={(event) => {
-              const selectedDate = new Date(event.target.value);
-              const currentDate = new Date();
-              currentDate.setHours(0, 0, 0, 0);
-              if (selectedDate >= currentDate) setPayDay(event.target.value);
-              else
-                alert(
-                  "Select a date that is equal to or greater than today's date"
-                );
-            }}
-          />
-          <label htmlFor="status"> Drive Status </label>
-          <input type="text" id="status" value={status} disabled />
+          <h2>Payroll App</h2>
+          <p>PAY DRIVE</p>
         </div>
-      )}
-      <hr />
-      <label htmlFor="employees">Employees</label>
-      <div>
-        <table id="employees">
-          <thead>
-            <tr>
-              <th>Id</th>
-              <th>Name</th>
-              <th>Designation</th>
-              <th>Cost to Company </th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payDriveAndEmployeesGet.data &&
-              employees.map((employee) => (
-                <tr key={employee.empId}>
-                  <td>{employee.empId}</td>
-                  <td>{employee.name}</td>
-                  <td>{employee.designation}</td>
-                  <EmployeePayActionOuter
-                    index={index++}
-                    employees={employees}
-                    setEmployees={(employees) => {
-                      setEmployees(employees);
-                    }}
-                    totalEmployee={totalEmployee}
-                    setTotalEmployee={(totalEmployee) => {
-                      setTotalEmployee(totalEmployee);
-                    }}
-                    totalPayment={totalPayment}
-                    setTotalPayment={(totalPayment) => {
-                      setTotalPayment(totalPayment);
-                    }}
-                  />
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
-      <hr />
-      <div>
-        <button
-          onClick={() => {
-            payDriveAndEmployeesPost.mutate();
-            setStatus("Scheduled on " + payDay);
-          }}
-        >
-          Submit
-        </button>
-        <br />
-        {payDriveAndEmployeesPost.isPending && <p>Submitting...</p>}
-        {payDriveAndEmployeesPost.isSuccess && <p>Successfully Submitted</p>}
-        {payDriveAndEmployeesPost.isError && (
-          <p>Error {JSON.stringify(payDriveAndEmployeesPost.error)}</p>
+        {payDriveAndEmployeesGet.data && (
+          <div>
+            <label htmlFor="totalPayment">Total Payment </label>
+            <input
+              type="number"
+              id="totalPayment"
+              value={totalPayment}
+              disabled
+            />
+            <label htmlFor="totalEmployee"> Total Employee </label>
+            <input
+              type="number"
+              id="totalEmployee"
+              value={totalEmployee}
+              disabled
+            />
+            <label htmlFor="payDay"> Next Pay Day </label>
+            <input
+              type="date"
+              id="payDay"
+              value={payDay}
+              onChange={(event) => {
+                const selectedDate = new Date(event.target.value);
+                const currentDate = new Date();
+                currentDate.setHours(0, 0, 0, 0);
+                if (selectedDate >= currentDate) setPayDay(event.target.value);
+                else
+                  alert(
+                    "Select a date that is equal to or greater than today's date"
+                  );
+              }}
+            />
+            <label htmlFor="status"> Drive Status </label>
+            <input type="text" id="status" value={status} disabled />
+          </div>
         )}
+        <hr />
+        <label htmlFor="employees">Employees</label>
+        <div>
+          <table id="employees">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Cost to Company </th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payDriveAndEmployeesGet.data &&
+                employees.map((employee) => (
+                  <tr key={employee.empId}>
+                    <td>{employee.empId}</td>
+                    <td>{employee.name}</td>
+                    <td>{employee.designation}</td>
+                    <EmployeePayActionOuter
+                      index={index++}
+                      employees={employees}
+                      setEmployees={(employees) => {
+                        setEmployees(employees);
+                      }}
+                      totalEmployee={totalEmployee}
+                      setTotalEmployee={(totalEmployee) => {
+                        setTotalEmployee(totalEmployee);
+                      }}
+                      totalPayment={totalPayment}
+                      setTotalPayment={(totalPayment) => {
+                        setTotalPayment(totalPayment);
+                      }}
+                    />
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        <hr />
+        <div>
+          <button
+            onClick={() => {
+              payDriveAndEmployeesPost.mutate();
+              setStatus("Scheduled on " + payDay);
+            }}
+          >
+            Submit
+          </button>
+          <br />
+          {payDriveAndEmployeesPost.isPending && <p>Submitting...</p>}
+          {payDriveAndEmployeesPost.isSuccess && <p>Successfully Submitted</p>}
+          {payDriveAndEmployeesPost.isError && (
+            <p>Error {JSON.stringify(payDriveAndEmployeesPost.error)}</p>
+          )}
+        </div>
+        <div>
+          <br />
+          <NavLink to={`/home/${username}`}>Home</NavLink>
+        </div>
       </div>
-      <div>
-        <br />
-        <NavLink to={`/home/${username}`}>Home</NavLink>
-      </div>
-    </div>
-  );
+    );
 }
 
 export default PayDrive;
