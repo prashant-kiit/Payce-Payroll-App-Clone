@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import EmployeePayActionOuter from "./EmployeePayActionOuter";
@@ -17,6 +17,8 @@ function getNextPayDay(submittedPayDay) {
 
 function PayDrive() {
   console.log("Pay Drive Running");
+
+  const { username } = useParams();
 
   const [totalPayment, setTotalPayment] = useState(0);
   const [totalEmployee, setTotalEmployee] = useState(0);
@@ -241,7 +243,7 @@ function PayDrive() {
       </div>
       <div>
         <br />
-        <NavLink to="/">Home</NavLink>
+        <NavLink to={`/home/${username}`}>Home</NavLink>
       </div>
     </div>
   );

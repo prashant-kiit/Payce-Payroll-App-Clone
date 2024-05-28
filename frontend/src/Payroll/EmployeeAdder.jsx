@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 import PaySlipEditor from "./PaySlipEditor";
 import axios from "axios";
 
 function EmployeeAdder() {
+  const { username } = useParams();
   const [empId, setEmpId] = useState("");
   const [name, setName] = useState("");
   const [education, setEducation] = useState("");
@@ -360,11 +361,11 @@ function EmployeeAdder() {
         </div>
         <div>
           <br />
-          <NavLink to={`/employees/${empId}`}>
+          <NavLink to={`/home/${username}/employees/${empId}`}>
             Edit the Last Submitted Employee
           </NavLink>
           <br />
-          <NavLink to="/employees">Employees List</NavLink>
+          <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
         </div>
       </div>
     );

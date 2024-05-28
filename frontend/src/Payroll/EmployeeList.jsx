@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function EmployeeList() {
+  const { username } = useParams();
   // all employees
   const [employees, setEmployees] = useState([]);
   // all employees details (unique)
@@ -161,7 +162,7 @@ function EmployeeList() {
         <p>EMPLOYEE LIST</p>
       </div>
       <div>
-        <NavLink to="/employees/add">Add Employee</NavLink>
+        <NavLink to={`/home/${username}/employees/add`}>Add Employee</NavLink>
       </div>
       <br />
       <div>
@@ -351,10 +352,9 @@ function EmployeeList() {
             ))}
           </tbody>
         </table>
-
         <div>
           <br />
-          <NavLink to="/">Home</NavLink>
+          <NavLink to={`/home/${username}`}>Home</NavLink>
         </div>
       </div>
     </>

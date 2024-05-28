@@ -25,39 +25,44 @@ import PayHistory from "./Payroll/PayHistory.jsx";
 import PaySlipEditor from "./Payroll/PaySlipEditor.jsx";
 import Register from "./Payroll/Register.jsx";
 import Login from "./Payroll/Login.jsx";
+import Root from "./Payroll/Root.jsx";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />}>
+      <Route path="" element={<Root />} />
       <Route path="register" element={<Register />} />
       <Route path="login" element={<Login />} />
       <Route path="home/">
-        <Route path=":username" element={<Home />} />
-      </Route>
-      <Route path="organization" element={<Organization />} />
-      <Route path="employees/">
-        <Route path="" element={<EmployeeList />} />
-        <Route path=":empId" element={<EmployeeEditor />} />
-        <Route path="add" element={<EmployeeAdder />} />
-        <Route path="paySlip/">
-          <Route path=":profile" element={<PaySlipEditor />} />
+        <Route path=":username/">
+          <Route path="" element={<Home />} />
+          <Route path="organization" element={<Organization />} />
+          <Route path="employees/">
+            <Route path="" element={<EmployeeList />} />
+            <Route path=":empId" element={<EmployeeEditor />} />
+            <Route path="add" element={<EmployeeAdder />} />
+            <Route path="paySlip/">
+              <Route path=":profile" element={<PaySlipEditor />} />
+            </Route>
+          </Route>
+          <Route path="salaryComponents/">
+            <Route path="" element={<SalaryComponentList />} />
+            <Route path=":name" element={<SalaryComponentEditor />} />
+            <Route path="add" element={<SalaryComponentAdder />} />
+          </Route>
+          <Route path="salaryTemplates/">
+            <Route path="" element={<SalaryTemplateList />} />
+            <Route path=":profile/" element={<SalaryTemplateEditor />} />
+            <Route path="add" element={<SalaryTemplateAdder />} />
+          </Route>
+          <Route path="payHome/">
+            <Route path="" element={<PayHome />} />
+            <Route path="drive" element={<PayDrive />} />
+            <Route path="history" element={<PayHistory />} />
+          </Route>
         </Route>
       </Route>
-      <Route path="salaryComponents/">
-        <Route path="" element={<SalaryComponentList />} />
-        <Route path=":name" element={<SalaryComponentEditor />} />
-        <Route path="add" element={<SalaryComponentAdder />} />
-      </Route>
-      <Route path="salaryTemplates/">
-        <Route path="" element={<SalaryTemplateList />} />
-        <Route path=":profile/" element={<SalaryTemplateEditor />} />
-        <Route path="add" element={<SalaryTemplateAdder />} />
-      </Route>
-      <Route path="payHome/">
-        <Route path="" element={<PayHome />} />
-        <Route path="drive" element={<PayDrive />} />
-        <Route path="history" element={<PayHistory />} />
-      </Route>
+
       <Route path="*" element={<div>Not Found</div>} />
     </Route>
   )

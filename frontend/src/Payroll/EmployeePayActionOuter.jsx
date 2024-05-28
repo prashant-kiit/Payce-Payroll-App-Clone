@@ -1,6 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import axios from "axios";
 import EmployeePayActionInner from "./EmployeePayActionInner";
 
 function EmployeePayActionOuter({

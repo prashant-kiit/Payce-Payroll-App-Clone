@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function PayHistory() {
   console.log("Pay History Running");
+
+  const { username } = useParams();
 
   const [payDriveHistory, setPayDriveHistory] = useState([]);
   let id = 0;
@@ -52,7 +54,7 @@ function PayHistory() {
       </div>
       <div>
         <br />
-        <NavLink to="/">Home</NavLink>
+        <NavLink to={`/home/${username}`}>Home</NavLink>
       </div>
     </div>
   );

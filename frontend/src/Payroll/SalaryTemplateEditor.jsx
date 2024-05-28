@@ -5,8 +5,8 @@ import { NavLink, useParams } from "react-router-dom";
 
 function SalaryTemplateEditor() {
   console.log("SalaryTemplateEditor Running");
-  
-  const { profile } = useParams();
+
+  const { profile, username } = useParams();
   const [basic, setBasic] = useState(0);
   const [ctc, setCTC] = useState(0);
   const [selectedSalaryComponents, setSelectedSalaryComponents] = useState([]);

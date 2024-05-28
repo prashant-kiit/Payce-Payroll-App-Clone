@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function SalaryTemplateAdder() {
   console.log("SalaryTemplateAdder Running");
+
+  const { username } = useParams();
 
   const [unselectedSalaryComponents, setUnselectedSalaryComponents] = useState(
     []
@@ -242,7 +244,9 @@ function SalaryTemplateAdder() {
         <br />
         <br />
         <div>
-          <NavLink to="/salaryTemplates">Salary Template List</NavLink>
+          <NavLink to={`/home/${username}/salaryTemplates`}>
+            Salary Template List
+          </NavLink>
         </div>
       </div>
     );

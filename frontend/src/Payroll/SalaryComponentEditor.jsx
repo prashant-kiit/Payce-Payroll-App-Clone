@@ -1,12 +1,10 @@
-import { useCallback } from "react";
 import { useParams, NavLink } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 
 function SalaryComponentEditor() {
   console.log("SalaryComponentEditor Renders");
-  const { name } = useParams();
+  const { name, username } = useParams();
 
   const {
     register,
@@ -113,7 +111,9 @@ function SalaryComponentEditor() {
         )}
 
         <br />
-        <NavLink to="/salaryComponents">Salary Component List</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents`}>
+          Salary Component List
+        </NavLink>
       </div>
     );
   }
@@ -126,7 +126,9 @@ function SalaryComponentEditor() {
         )}
 
         <br />
-        <NavLink to="/salaryComponents">Salary Component List</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents`}>
+          Salary Component List
+        </NavLink>
       </div>
     );
   }
@@ -136,7 +138,9 @@ function SalaryComponentEditor() {
       <div>
         <p>Form submitted successfully</p>
         <br />
-        <NavLink to="/salaryComponents">Salary Component List</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents`}>
+          Salary Component List
+        </NavLink>
       </div>
     );
   }

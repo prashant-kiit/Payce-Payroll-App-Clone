@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function Organization() {
   console.log("Organization");
-
+  const { username } = useParams();
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
   const [location, setLocation] = useState("");
@@ -199,7 +199,7 @@ function Organization() {
           <p>New Organization Profile Submitted</p>
         </div>
         <div>
-          <NavLink to="/">Home</NavLink>
+          <NavLink to={`/home/${username}/`}>Home</NavLink>
         </div>
       </div>
     );

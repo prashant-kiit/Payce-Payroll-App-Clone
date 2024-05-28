@@ -62,15 +62,19 @@ function Home() {
         <div> Go to below Links : </div>
         <div>
           <br />
-          <NavLink to="/organization">Organization</NavLink>
+          <NavLink to={`/home/${username}/organization`}>Organization</NavLink>
           <br />
-          <NavLink to="/salaryComponents">Salary Component List</NavLink>
+          <NavLink to={`/home/${username}/salaryComponents`}>
+            Salary Component List
+          </NavLink>
           <br />
-          <NavLink to="/salaryTemplates">Salary Template List</NavLink>
+          <NavLink to={`/home/${username}/salaryTemplates`}>
+            Salary Template List
+          </NavLink>
           <br />
-          <NavLink to="/employees">Employee List</NavLink>
+          <NavLink to={`/home/${username}/employees`}>Employee List</NavLink>
           <br />
-          <NavLink to="/payHome">Pay Home</NavLink>
+          <NavLink to={`/home/${username}/payHome`}>Pay Home</NavLink>
           <br />
           <br />
           <button

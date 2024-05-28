@@ -8,7 +8,7 @@ function EmployeeEditor() {
   console.log("EmployeeEditor");
 
   // const [empId, setEmpId] = useState("");
-  const { empId } = useParams();
+  const { empId, username } = useParams();
   const [name, setName] = useState("");
   const [education, setEducation] = useState("");
   const [originalDesignation, setOriginalDesignation] = useState("");
@@ -371,7 +371,7 @@ function EmployeeEditor() {
         </div>
         <div>
           <br />
-          <NavLink to="/employees">Employees List</NavLink>
+          <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
         </div>
       </div>
     );
@@ -632,7 +632,7 @@ function EmployeeEditor() {
       </div>
       <div>
         <br />
-        <NavLink to="/employees">Employees List</NavLink>
+        <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
       </div>
     </div>
   );

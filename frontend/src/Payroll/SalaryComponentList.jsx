@@ -1,9 +1,11 @@
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function SalaryComponentList() {
+  const { username } = useParams();
+
   const salaryComponents = useQuery({
     queryKey: ["salaryComponents"],
     queryFn: async () => {
@@ -85,7 +87,9 @@ function SalaryComponentList() {
           Reload
         </button>
         <br />
-        <NavLink to="/salaryComponents/add">Add Salary Component</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents/add`}>
+          Add Salary Component
+        </NavLink>
       </div>
     );
   }
@@ -101,7 +105,9 @@ function SalaryComponentList() {
         <p>SALARY COMPONENT LIST</p>
       </div>
       <div>
-        <NavLink to="/salaryComponents/add">Add Salary Component</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents/add`}>
+          Add Salary Component
+        </NavLink>
       </div>
       <br />
       <div>
@@ -120,7 +126,7 @@ function SalaryComponentList() {
                   {" "}
                   <NavLink
                     key={`navlink${salaryComponent.name}`}
-                    to={`/salaryComponents/${salaryComponent.name}`}
+                    to={`/home/${username}/salaryComponents/${salaryComponent.name}`}
                   >
                     {salaryComponent.name}
                   </NavLink>
@@ -151,7 +157,7 @@ function SalaryComponentList() {
         </table>
         <div>
           <br />
-          <NavLink to="/">Home</NavLink>
+          <NavLink to={`/home/${username}`}>Home</NavLink>
         </div>
       </div>
     </>

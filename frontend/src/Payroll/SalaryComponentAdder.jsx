@@ -1,17 +1,17 @@
 import { useForm } from "react-hook-form";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function SalaryComponentAdder() {
   console.log("SalaryComponentAdder Renders");
+
+  const { username } = useParams();
   const {
     register,
     handleSubmit,
     getValues,
     setError,
-    clearErrors,
     formState: { errors, isSubmitting, isSubmitted, isSubmitSuccessful },
-    reset,
   } = useForm();
 
   const postSalaryComponent = async (data) => {
@@ -68,7 +68,9 @@ function SalaryComponentAdder() {
         </button>
         <br />
         <br />
-        <NavLink to="/salaryComponents">Salary Component List</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents`}>
+          Salary Component List
+        </NavLink>
       </div>
     );
   }
@@ -86,7 +88,9 @@ function SalaryComponentAdder() {
         </button>
         <br />
         <br />
-        <NavLink to="/salaryComponents">Salary Component List</NavLink>
+        <NavLink to={`/home/${username}/salaryComponents`}>
+          Salary Component List
+        </NavLink>
       </div>
     );
   }

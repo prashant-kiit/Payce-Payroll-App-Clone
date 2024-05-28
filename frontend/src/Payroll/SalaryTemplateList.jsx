@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function SalaryTemplateList() {
   console.log("SalaryTemplateList Running");
+
+  const { username } = useParams();
 
   const salaryTemplates = useQuery({
     queryKey: ["salaryTemplates"],
@@ -76,7 +78,9 @@ function SalaryTemplateList() {
         <p>SALARY TEMPLATE LIST</p>
       </div>
       <div>
-        <NavLink to="/salaryTemplates/add">Add Salary Template</NavLink>
+        <NavLink to={`/home/${username}/salaryTemplates/add`}>
+          Add Salary Template
+        </NavLink>
       </div>
       <br />
       <table>
@@ -117,7 +121,7 @@ function SalaryTemplateList() {
       </table>
       <div>
         <br />
-        <NavLink to="/">Home</NavLink>
+        <NavLink to={`/home/${username}`}>Home</NavLink>
       </div>
     </div>
   );

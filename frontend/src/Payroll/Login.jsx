@@ -62,7 +62,7 @@ function Login() {
           onSubmit={handleSubmit(() => {
             credentialPost.mutate();
           })}
-          // autoComplete="off"
+          autoComplete="off"
         >
           <label htmlFor="username">Username </label>
           <input

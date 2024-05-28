@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import axios from "axios";
+import { NavLink } from "react-router-dom";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -42,6 +43,21 @@ function Register() {
 
     reset();
   };
+
+  if (userPost.isSuccess) {
+    return (
+      <div>
+        <div>
+          <h2>Payroll App</h2>
+          <p>REGISTRATION</p>
+        </div>
+        <div>
+          <p>Registration Successful</p>
+          <NavLink to="/login">Login</NavLink>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -145,7 +161,6 @@ function Register() {
           <button>Submit</button>
           <br />
           {userPost.isPending && "Loading"}
-          {userPost.isSuccess && "Submitted Successfully"}
           {userPost.isError && JSON.stringify(userPost.error.message)}
         </form>
       </div>
