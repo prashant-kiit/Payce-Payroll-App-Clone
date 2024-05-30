@@ -2,20 +2,17 @@ import { useEffect, useState } from "react";
 import LoginContext from "./LoginContext";
 
 function LoginContextProvider({ children }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    console.log(localStorage.getItem("isLoggedIn"));
-    const isLoggedInValue = localStorage.getItem("isLoggedIn");
-    return isLoggedInValue !== null ? JSON.parse(isLoggedInValue) : false;
+  const [verifiedUser, setVerifiedUser] = useState(() => {
+    const verifiedUserValue = localStorage.getItem("payroll-loggedin-uid");
+    return verifiedUserValue !== null ? JSON.parse(verifiedUserValue) : "";
   });
 
   useEffect(() => {
-    console.log("isLoggedIn");
-    console.log(isLoggedIn);
-    localStorage.setItem("isLoggedIn", JSON.stringify(isLoggedIn));
-  }, [isLoggedIn]);
+    localStorage.setItem("payroll-loggedin-uid", JSON.stringify(verifiedUser));
+  }, [verifiedUser]);
 
   return (
-    <LoginContext.Provider value={{ isLoggedIn, setIsLoggedIn }}>
+    <LoginContext.Provider value={{ verifiedUser, setVerifiedUser }}>
       {children}
     </LoginContext.Provider>
   );

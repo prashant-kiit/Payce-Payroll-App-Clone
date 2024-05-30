@@ -1,12 +1,13 @@
-import { useEffect, useState, useCallback, useContext } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { NavLink, useParams } from "react-router-dom";
 import PaySlipEditor from "./PaySlipEditor";
 import axios from "axios";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function EmployeeAdder() {
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  console.log("Employee Adder Running");
+
+  const { isLoggedIn, validUser } = useAuth();
 
   const [empId, setEmpId] = useState("");
   const [name, setName] = useState("");
@@ -364,11 +365,11 @@ function EmployeeAdder() {
         </div>
         <div>
           <br />
-          <NavLink to={`/home/${username}/employees/${empId}`}>
+          <NavLink to={`/home/employees/${empId}`}>
             Edit the Last Submitted Employee
           </NavLink>
           <br />
-          <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
+          <NavLink to={"/home/employees"}>Employees List</NavLink>
         </div>
       </div>
     );
@@ -380,6 +381,7 @@ function EmployeeAdder() {
         <div>
           <h2>Payroll App</h2>
           <p>ADD EMPLOYEEE</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
           <label name="empId">Employee Id*</label>{" "}

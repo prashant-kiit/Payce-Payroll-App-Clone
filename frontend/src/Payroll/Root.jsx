@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 
 function Root() {
+  console.log("Root is Running");
+
   return (
     <div>
       <div>

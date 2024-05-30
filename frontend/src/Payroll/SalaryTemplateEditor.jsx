@@ -1,14 +1,14 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateEditor() {
   console.log("SalaryTemplateEditor Running");
 
-  const { profile, username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { profile } = useParams();
+  const { isLoggedIn, validUser } = useAuth();
 
   const [basic, setBasic] = useState(0);
   const [ctc, setCTC] = useState(0);
@@ -248,6 +248,7 @@ function SalaryTemplateEditor() {
         <div>
           <h2>Payroll App</h2>
           <p>SALARY TEMPLATE EDITOR</p>
+          <p>User : {validUser}</p>
         </div>
         {salaryTemplate?.data && (
           <div>

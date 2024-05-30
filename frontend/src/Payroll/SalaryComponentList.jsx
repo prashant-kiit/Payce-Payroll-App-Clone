@@ -1,14 +1,13 @@
 import { useCallback, useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import { NavLink } from "react-router-dom";
+import useAuth from "./customHook/useAuth";
 
 function SalaryComponentList() {
   console.log("Salary Component List Running");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const salaryComponents = useQuery({
     queryKey: ["salaryComponents"],
@@ -91,7 +90,7 @@ function SalaryComponentList() {
           Reload
         </button>
         <br />
-        <NavLink to={`/home/${username}/salaryComponents/add`}>
+        <NavLink to={"/home/salaryComponents/add"}>
           Add Salary Component
         </NavLink>
       </div>
@@ -108,9 +107,10 @@ function SalaryComponentList() {
         <div>
           <h2>Payroll App</h2>
           <p>SALARY COMPONENT LIST</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
-          <NavLink to={`/home/${username}/salaryComponents/add`}>
+          <NavLink to={"/home/salaryComponents/add"}>
             Add Salary Component
           </NavLink>
         </div>
@@ -131,7 +131,7 @@ function SalaryComponentList() {
                     {" "}
                     <NavLink
                       key={`navlink${salaryComponent.name}`}
-                      to={`/home/${username}/salaryComponents/${salaryComponent.name}`}
+                      to={`/home/salaryComponents/${salaryComponent.name}`}
                     >
                       {salaryComponent.name}
                     </NavLink>
@@ -162,7 +162,7 @@ function SalaryComponentList() {
           </table>
           <div>
             <br />
-            <NavLink to={`/home/${username}`}>Home</NavLink>
+            <NavLink to={"/home"}>Home</NavLink>
           </div>
         </div>
       </>

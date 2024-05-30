@@ -62,7 +62,9 @@ function Register() {
   return (
     <div>
       <div>
-        <h2>Payroll App</h2>
+        <NavLink to="/">
+          <h2>Payroll App</h2>
+        </NavLink>
         <p>REGISTRATION</p>
       </div>
       <div>

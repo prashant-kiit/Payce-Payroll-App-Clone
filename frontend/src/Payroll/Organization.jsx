@@ -1,12 +1,11 @@
-import { useCallback, useContext, useEffect, useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import { useCallback, useEffect, useState } from "react";
+import { NavLink } from "react-router-dom";
+import useAuth from "./customHook/useAuth";
 
 function Organization() {
   console.log("Organization");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -203,7 +202,7 @@ function Organization() {
           <p>New Organization Profile Submitted</p>
         </div>
         <div>
-          <NavLink to={`/home/${username}/`}>Home</NavLink>
+          <NavLink to={"/home"}>Home</NavLink>
         </div>
       </div>
     );
@@ -211,9 +210,10 @@ function Organization() {
 
   if (isLoggedIn)
     return (
-      <>
+      <div>
         <h2>Payroll App</h2>
         <p>ORGANIZATION PROFILE</p>
+        <p>User : {validUser}</p>
         <div>
           <label name="name">Name</label>{" "}
           <input
@@ -346,7 +346,7 @@ function Organization() {
             {lock ? "Edit" : "Save"}
           </button>
         </div>
-      </>
+      </div>
     );
 }
 

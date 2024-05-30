@@ -1,14 +1,13 @@
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useContext, useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function PayHistory() {
   console.log("Pay History Running");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const [payDriveHistory, setPayDriveHistory] = useState([]);
   let id = 0;
@@ -42,6 +41,7 @@ function PayHistory() {
         <div>
           <h2>Payroll App</h2>
           <p>PAY HISTORY</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
           {payDriveHistoryGet.data &&
@@ -57,7 +57,7 @@ function PayHistory() {
         </div>
         <div>
           <br />
-          <NavLink to={`/home/${username}`}>Home</NavLink>
+          <NavLink to={`/home`}>Home</NavLink>
         </div>
       </div>
     );

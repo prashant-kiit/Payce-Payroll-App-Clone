@@ -1,16 +1,14 @@
-import { useEffect, useState, useCallback, useContext } from "react";
-import { useParams } from "react-router-dom";
-import { NavLink } from "react-router-dom";
-import PaySlipEditor from "./PaySlipEditor";
+import { useEffect, useState, useCallback } from "react";
+import { useParams, NavLink } from "react-router-dom";
 import axios from "axios";
-import LoginContext from "./context/LoginContext";
+import PaySlipEditor from "./PaySlipEditor";
+import useAuth from "./customHook/useAuth";
 
 function EmployeeEditor() {
-  console.log("EmployeeEditor");
+  console.log("Employee Editor Running");
 
-  // const [empId, setEmpId] = useState("");
-  const { empId, username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { empId } = useParams();
+  const { isLoggedIn, validUser } = useAuth();
 
   const [name, setName] = useState("");
   const [education, setEducation] = useState("");
@@ -374,7 +372,7 @@ function EmployeeEditor() {
         </div>
         <div>
           <br />
-          <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
+          <NavLink to={`/home/employees`}>Employees List</NavLink>
         </div>
       </div>
     );
@@ -386,6 +384,7 @@ function EmployeeEditor() {
         <div>
           <h2>Payroll App</h2>
           <p>EDIT EMPLOYEE</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
           <label name="empId">Employee Id*</label>{" "}
@@ -638,7 +637,7 @@ function EmployeeEditor() {
         </div>
         <div>
           <br />
-          <NavLink to={`/home/${username}/employees`}>Employees List</NavLink>
+          <NavLink to={`/home/employees`}>Employees List</NavLink>
         </div>
       </div>
     );

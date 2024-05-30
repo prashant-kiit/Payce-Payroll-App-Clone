@@ -1,86 +1,76 @@
-import { useContext } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function Home() {
-  const { username } = useParams();
+  console.log("Home Running");
 
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, setIsLoggedIn, validUser } = useAuth();
 
-  const isLoginPost = useMutation({
+  const navigate = useNavigate();
+
+  const logoutGet = useMutation({
     mutationFn: async () => {
-      await postIsLogin();
+      await getLogout();
     },
   });
 
-  const postIsLogin = async () => {
-    const response = await axios.post(
-      `http://127.0.0.1:3000/app/loginStatus/${username}`,
-      {
-        isLogin: false,
+  const getLogout = async () => {
+    const response = await axios.get("http://127.0.0.1:3000/app/logout", {
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json",
       },
-      {
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-      }
-    );
+    });
 
-    console.log(response.data.isLogin);
+    console.log(response);
 
-    setIsLoggedIn(response.data.isLogin);
+    setIsLoggedIn(response.data.isVerified);
+
+    if (!response.data.isVerified) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
   };
 
   if (isLoggedIn)
     return (
       <div>
         <div>
-          <h2>Payroll App</h2>
-          <p>Hi {username}, Welcome Home</p>
+          <NavLink to="/">
+            <h2>Payroll App</h2>
+          </NavLink>
+          <p>Hi {validUser}, Welcome Home</p>
         </div>
         <div>
           <p>Go to below Links :</p>
         </div>
         <div>
-          <NavLink to={`/home/${username}/organization`}>Organization</NavLink>
+          <NavLink to={"/home/organization"}>Organization</NavLink>
           <br />
-          <NavLink to={`/home/${username}/salaryComponents`}>
-            Salary Component List
-          </NavLink>
+          <NavLink to={"/home/salaryComponents"}>Salary Component List</NavLink>
           <br />
-          <NavLink to={`/home/${username}/salaryTemplates`}>
-            Salary Template List
-          </NavLink>
+          <NavLink to={"/home/salaryTemplates"}>Salary Template List</NavLink>
           <br />
-          <NavLink to={`/home/${username}/employees`}>Employee List</NavLink>
+          <NavLink to={"/home/employees"}>Employee List</NavLink>
           <br />
-          <NavLink to={`/home/${username}/payHome`}>Pay Home</NavLink>
+          <NavLink to={"/home/payHome"}>Pay Home</NavLink>
           <br />
           <br />
           <button
             onClick={() => {
-              isLoginPost.mutate();
+              logoutGet.mutate();
             }}
           >
             Logout
           </button>
+          {logoutGet.isPending && "Loading"}
+          {logoutGet.isError && "Logout Failed"}
         </div>
       </div>
     );
-
-  return (
-    <div>
-      <div>
-        <h2>Payroll App</h2>
-      </div>
-      <div>
-        <p>You are logged out</p>
-        <NavLink to="/login">Login</NavLink>
-      </div>
-    </div>
-  );
 }
 
 export default Home;

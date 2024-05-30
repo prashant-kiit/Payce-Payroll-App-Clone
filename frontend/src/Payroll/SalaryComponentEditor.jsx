@@ -1,14 +1,14 @@
-import { useParams, NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import axios from "axios";
-import { useContext } from "react";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function SalaryComponentEditor() {
   console.log("SalaryComponentEditor Renders");
 
-  const { name, username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
+
+  const { name } = useParams();
 
   const {
     register,
@@ -101,12 +101,6 @@ function SalaryComponentEditor() {
     }
   };
 
-  const onError = (errors) => {
-    console.log(errors);
-    console.log(isSubmitted);
-    console.log(isSubmitSuccessful);
-  };
-
   if (errors.deleteError) {
     return (
       <div>
@@ -115,9 +109,7 @@ function SalaryComponentEditor() {
         )}
 
         <br />
-        <NavLink to={`/home/${username}/salaryComponents`}>
-          Salary Component List
-        </NavLink>
+        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
       </div>
     );
   }
@@ -130,9 +122,7 @@ function SalaryComponentEditor() {
         )}
 
         <br />
-        <NavLink to={`/home/${username}/salaryComponents`}>
-          Salary Component List
-        </NavLink>
+        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
       </div>
     );
   }
@@ -142,9 +132,7 @@ function SalaryComponentEditor() {
       <div>
         <p>Form submitted successfully</p>
         <br />
-        <NavLink to={`/home/${username}/salaryComponents`}>
-          Salary Component List
-        </NavLink>
+        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
       </div>
     );
   }
@@ -155,9 +143,10 @@ function SalaryComponentEditor() {
         <div>
           <h2>Payroll App</h2>
           <p>EDIT SALARY COMPONENT</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
-          <form onSubmit={handleSubmit(putSalaryComponent, onError)}>
+          <form onSubmit={handleSubmit(putSalaryComponent)}>
             <label htmlFor="name">Component Name</label>
             <br />
             <input

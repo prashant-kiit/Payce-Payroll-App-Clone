@@ -1,6 +1,6 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import EmployeePayActionInner from "./EmployeePayActionInner";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function EmployeePayActionOuter({
   index,
@@ -13,7 +13,7 @@ function EmployeePayActionOuter({
 }) {
   console.log("Employee Pay Action Outer Running");
 
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn } = useAuth();
 
   const [selected, setSelected] = useState(employees[index].selected);
   const [isOpen, setIsOpen] = useState(false);

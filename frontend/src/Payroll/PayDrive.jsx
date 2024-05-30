@@ -1,9 +1,9 @@
-import { useContext, useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import EmployeePayActionOuter from "./EmployeePayActionOuter";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 const monthDayCount = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -19,8 +19,7 @@ function getNextPayDay(submittedPayDay) {
 function PayDrive() {
   console.log("Pay Drive Running");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const [totalPayment, setTotalPayment] = useState(0);
   const [totalEmployee, setTotalEmployee] = useState(0);
@@ -150,6 +149,7 @@ function PayDrive() {
         <div>
           <h2>Payroll App</h2>
           <p>PAY DRIVE</p>
+          <p>User : {validUser}</p>
         </div>
         {payDriveAndEmployeesGet.data && (
           <div>
@@ -246,7 +246,7 @@ function PayDrive() {
         </div>
         <div>
           <br />
-          <NavLink to={`/home/${username}`}>Home</NavLink>
+          <NavLink to={`/home`}>Home</NavLink>
         </div>
       </div>
     );

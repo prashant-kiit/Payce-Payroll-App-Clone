@@ -1,14 +1,13 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import { NavLink } from "react-router-dom";
+import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateAdder() {
   console.log("SalaryTemplateAdder Running");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const [unselectedSalaryComponents, setUnselectedSalaryComponents] = useState(
     []
@@ -246,9 +245,7 @@ function SalaryTemplateAdder() {
         <br />
         <br />
         <div>
-          <NavLink to={`/home/${username}/salaryTemplates`}>
-            Salary Template List
-          </NavLink>
+          <NavLink to={`/home/salaryTemplates`}>Salary Template List</NavLink>
         </div>
       </div>
     );
@@ -261,6 +258,7 @@ function SalaryTemplateAdder() {
         <div>
           <h2>Payroll App</h2>
           <p>ADD SALARY TEMPLATE</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
           <label htmlFor="profile">Profile </label>

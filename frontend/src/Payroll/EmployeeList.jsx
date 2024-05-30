@@ -1,11 +1,15 @@
-import { useEffect, useState, useCallback, useContext } from "react";
+import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import { NavLink, useNavigate } from "react-router-dom";
+import useAuth from "./customHook/useAuth";
 
 function EmployeeList() {
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  console.log("Employees List Running");
+
+  const { isLoggedIn, validUser } = useAuth();
+
+  const navigate = useNavigate();
+
   // all employees
   const [employees, setEmployees] = useState([]);
   // all employees details (unique)
@@ -159,13 +163,14 @@ function EmployeeList() {
 
   if (isLoggedIn)
     return (
-      <>
+      <div>
         <div>
           <h2>Payroll App</h2>
           <p>EMPLOYEE LIST</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
-          <NavLink to={`/home/${username}/employees/add`}>Add Employee</NavLink>
+          <NavLink to={`/home/employees/add`}>Add Employee</NavLink>
         </div>
         <br />
         <div>
@@ -330,7 +335,7 @@ function EmployeeList() {
                     {" "}
                     <NavLink
                       key={`navlink${employee.empId}`}
-                      to={`/home/${username}/employees/${employee.empId}`}
+                      to={`/home/employees/${employee.empId}`}
                     >
                       {employee.empId}
                     </NavLink>
@@ -359,10 +364,10 @@ function EmployeeList() {
           </table>
           <div>
             <br />
-            <NavLink to={`/home/${username}`}>Home</NavLink>
+            <NavLink to={`/home`}>Home</NavLink>
           </div>
         </div>
-      </>
+      </div>
     );
 }
 

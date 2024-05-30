@@ -1,5 +1,5 @@
-import { useContext, useState } from "react";
-import LoginContext from "./context/LoginContext";
+import { useState } from "react";
+import useAuth from "./customHook/useAuth";
 
 function EmployeePayActionInner({
   employeeIndex,
@@ -11,7 +11,8 @@ function EmployeePayActionInner({
 }) {
   console.log("Employee Pay Action Inner Running");
 
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn } = useAuth();
+
   // initial variables
   const currentPaySlip = employees[employeeIndex]?.paySlip;
   const currentSalaryComponent =
@@ -24,7 +25,7 @@ function EmployeePayActionInner({
 
   if (isLoggedIn)
     return (
-      <>
+      <div>
         <label htmlFor={currentSalaryComponent?.name}>
           {currentSalaryComponent?.name}
         </label>
@@ -69,7 +70,7 @@ function EmployeePayActionInner({
           }}
         />
         <br />
-      </>
+      </div>
     );
 }
 

@@ -1,14 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useContext } from "react";
-import { NavLink, useParams } from "react-router-dom";
-import LoginContext from "./context/LoginContext";
+import { NavLink } from "react-router-dom";
+import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateList() {
   console.log("SalaryTemplateList Running");
 
-  const { username } = useParams();
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn, validUser } = useAuth();
 
   const salaryTemplates = useQuery({
     queryKey: ["salaryTemplates"],
@@ -80,9 +78,10 @@ function SalaryTemplateList() {
         <div>
           <h2>Payroll App</h2>
           <p>SALARY TEMPLATE LIST</p>
+          <p>User : {validUser}</p>
         </div>
         <div>
-          <NavLink to={`/home/${username}/salaryTemplates/add`}>
+          <NavLink to={`/home/salaryTemplates/add`}>
             Add Salary Template
           </NavLink>
         </div>
@@ -102,7 +101,7 @@ function SalaryTemplateList() {
                 <td>
                   <NavLink
                     key={`navlink${salaryTemplate.profile}`}
-                    to={`/home/${username}/salaryTemplates/${salaryTemplate.profile}`}
+                    to={`/home/salaryTemplates/${salaryTemplate.profile}`}
                   >
                     {salaryTemplate.profile}
                   </NavLink>
@@ -125,7 +124,7 @@ function SalaryTemplateList() {
         </table>
         <div>
           <br />
-          <NavLink to={`/home/${username}`}>Home</NavLink>
+          <NavLink to={`/home`}>Home</NavLink>
         </div>
       </div>
     );

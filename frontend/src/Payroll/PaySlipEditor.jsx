@@ -1,8 +1,7 @@
-import { useContext } from "react";
 import ReactDOM from "react-dom";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import LoginContext from "./context/LoginContext";
+import useAuth from "./customHook/useAuth";
 
 function PaySlipEditor({
   isOpen,
@@ -14,7 +13,7 @@ function PaySlipEditor({
 }) {
   console.log("PaySlip Editor Running");
 
-  const { isLoggedIn, setIsLoggedIn } = useContext(LoginContext);
+  const { isLoggedIn } = useAuth();
 
   const salaryComponentSelect = useMutation({
     mutationFn: async (salaryComponentName) => {

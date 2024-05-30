@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import organization from "./routes/organization.js";
 import salaryComponent from "./routes/salaryComponent.js";
 import salaryTemplate from "./routes/salaryTemplate.js";
@@ -10,8 +11,14 @@ import dbconnect from "./database.js";
 import security from "./routes/security.js";
 
 const server = express();
-server.use(cors());
+server.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 server.use(express.json());
+server.use(cookieParser());
 
 server.use("/app", security);
 server.use("/app", organization);
