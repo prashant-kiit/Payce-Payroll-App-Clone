@@ -9,6 +9,8 @@ import payDrive from "./routes/payDrive.js";
 import paySlipGenerator from "./middleware/paySlipGenerator.js";
 import dbconnect from "./database.js";
 import security from "./routes/security.js";
+import register from "./routes/register.js";
+import auth from "./middleware/auth.js";
 
 const server = express();
 server.use(
@@ -20,12 +22,13 @@ server.use(
 server.use(express.json());
 server.use(cookieParser());
 
+server.use("/app", register);
 server.use("/app", security);
-server.use("/app", organization);
-server.use("/app", salaryComponent);
-server.use("/app", salaryTemplate);
-server.use("/app", employee);
-server.use("/app", payDrive);
+server.use("/app", auth, organization);
+server.use("/app", auth, salaryComponent);
+server.use("/app", auth, salaryTemplate);
+server.use("/app", auth, employee);
+server.use("/app", auth, payDrive);
 server.use("/app", paySlipGenerator);
 
 const hostname = "127.0.0.1";
