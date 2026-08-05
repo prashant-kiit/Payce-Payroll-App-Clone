@@ -7,6 +7,7 @@ import {
   RouterProvider,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import Layout from "../Layout.jsx";
 import Home from "./Payroll/Home.jsx";
 import Organization from "./Payroll/Organization.jsx";

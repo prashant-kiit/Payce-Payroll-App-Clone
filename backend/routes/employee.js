@@ -134,6 +134,8 @@ router.get("/employees", async (req, res) => {
 
     const employees = await Employee.find(filterCriteria);
 
+    console.log(employees);
+
     res.status(200).send(employees);
   } catch (error) {
     console.log("Server-Error");

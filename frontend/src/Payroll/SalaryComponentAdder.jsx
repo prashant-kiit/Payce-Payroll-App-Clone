@@ -1,91 +1,57 @@
+import { NavLink, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
 import useAuth from "./customHook/useAuth";
 
 function SalaryComponentAdder() {
-  console.log("SalaryComponentAdder Renders");
+  console.log("Salary Component Adder Running");
 
   const { isLoggedIn, validUser } = useAuth();
+
+  const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
     getValues,
-    setError,
-    formState: { errors, isSubmitting, isSubmitted, isSubmitSuccessful },
+    reset,
+    formState: { errors },
   } = useForm();
 
+  const salaryComponentPost = useMutation({
+    mutationFn: async () => {
+      await postSalaryComponent();
+    },
+  });
+
   const postSalaryComponent = async () => {
-    try {
-      const response = await axios.post(
-        "http://127.0.0.1:3000/app/salaryComponent",
-        {
-          name: getValues("name"),
-          payType: getValues("payType"),
-          calculationType: getValues("calculationType"),
-          amount: getValues("amount"),
+    const response = await axios.post(
+      "http://127.0.0.1:3000/app/salaryComponent",
+      {
+        name: getValues("name"),
+        payType: getValues("payType"),
+        calculationType: getValues("calculationType"),
+        amount: getValues("amount"),
+      },
+      {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
         },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      console.log(isSubmitted);
-      console.log(isSubmitSuccessful);
-      console.log("POST request successful");
-      console.log(`Status = ${response.status},
-      Status Text = ${response.statusText} and
-      Body = ${response.data.data}`);
-    } catch (error) {
-      console.log("Client Error");
-      console.log(error);
-      setError("clientError", {
-        type: "custom",
-        message: `Status = ${error.response.status}, Status Text = ${error.response.statusText}, Error Message = ${error.message} and Error Body = ${error.response.data.data}`,
-      });
+      }
+    );
+
+    console.log(response);
+
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
     }
+
+    reset();
   };
-
-  if (errors.clientError) {
-    return (
-      <div>
-        {errors.clientError && (
-          <p>Error : {JSON.stringify(errors.clientError.message)}</p>
-        )}
-
-        <button
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Add Another Salary Component
-        </button>
-        <br />
-        <br />
-        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
-      </div>
-    );
-  }
-
-  if (isSubmitSuccessful) {
-    return (
-      <div>
-        <p>Form submitted successfully</p>
-        <button
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Add Another Salary Component
-        </button>
-        <br />
-        <br />
-        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
-      </div>
-    );
-  }
 
   if (isLoggedIn)
     return (
@@ -96,7 +62,11 @@ function SalaryComponentAdder() {
           <p>User : {validUser}</p>
         </div>
         <div>
-          <form onSubmit={handleSubmit(postSalaryComponent)}>
+          <form
+            onSubmit={handleSubmit(() => {
+              salaryComponentPost.mutate();
+            })}
+          >
             <label htmlFor="name">Component Name</label>
             <br />
             <input
@@ -141,10 +111,17 @@ function SalaryComponentAdder() {
             <br />
             {errors.amount && <p>Error : {`${errors.amount.message}`}</p>}
 
-            <button disabled={isSubmitting} type="submit">
-              Submit
-            </button>
+            <button type="submit">Submit</button>
           </form>
+          {salaryComponentPost.isPending && <p>Loading...</p>}
+          {salaryComponentPost.isError && (
+            <p>Submit Failed. Error : {salaryComponentPost.error}</p>
+          )}
+          {salaryComponentPost.isSuccess && <p>Submitted Successfully</p>}
+        </div>
+        <div>
+          <br />
+          <NavLink to={"/home/salaryComponents"}>Salary Component List</NavLink>
         </div>
       </div>
     );

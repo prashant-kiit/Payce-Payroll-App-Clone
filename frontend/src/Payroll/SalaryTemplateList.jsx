@@ -1,23 +1,30 @@
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
 import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateList() {
-  console.log("SalaryTemplateList Running");
+  console.log("Salary Template List Running");
 
   const { isLoggedIn, validUser } = useAuth();
 
-  const salaryTemplates = useQuery({
+  const navigate = useNavigate();
+
+  const [salaryTemplates, setSalaryTemplates] = useState();
+
+  const salaryTemplatesGet = useQuery({
     queryKey: ["salaryTemplates"],
     queryFn: async () => {
-      return await getSalaryTemplates();
+      await getSalaryTemplates();
+      return true;
     },
   });
 
   const salaryTemplateDelete = useMutation({
     mutationFn: async (salaryTemplateProfile) => {
       await deleteSalaryTemplate(salaryTemplateProfile);
+      await getSalaryTemplates();
     },
   });
 
@@ -25,6 +32,7 @@ function SalaryTemplateList() {
     const response = await axios.get(
       "http://127.0.0.1:3000/app/salaryTemplates",
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -33,13 +41,14 @@ function SalaryTemplateList() {
 
     console.log(response);
 
-    return response.data;
+    setSalaryTemplates(response.data);
   };
 
   const deleteSalaryTemplate = async (salaryTemplateProfile) => {
     const response = await axios.delete(
       `http://127.0.0.1:3000/app/salaryTemplate/${salaryTemplateProfile}`,
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -47,20 +56,18 @@ function SalaryTemplateList() {
     );
 
     console.log(response);
+
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
   };
 
-  if (salaryTemplates.isLoading) {
+  if (salaryTemplatesGet.isError) {
     return (
       <div>
-        <p>Salary Template is Loading ...</p>
-      </div>
-    );
-  }
-
-  if (salaryTemplates.isError) {
-    return (
-      <div>
-        <p>Error : {JSON.stringify(salaryTemplates.error)}</p>
+        <p>Error : {JSON.stringify(salaryTemplatesGet.error)}</p>
         <button
           onClick={() => {
             windows.location.reload();
@@ -68,6 +75,14 @@ function SalaryTemplateList() {
         >
           Reload
         </button>
+      </div>
+    );
+  }
+
+  if (salaryTemplatesGet.isLoading) {
+    return (
+      <div>
+        <p>Loading ...</p>
       </div>
     );
   }
@@ -96,7 +111,7 @@ function SalaryTemplateList() {
             </tr>
           </thead>
           <tbody>
-            {salaryTemplates?.data?.map((salaryTemplate) => (
+            {salaryTemplates?.map((salaryTemplate) => (
               <tr key={salaryTemplate._id}>
                 <td>
                   <NavLink
@@ -112,7 +127,6 @@ function SalaryTemplateList() {
                   <button
                     onClick={() => {
                       salaryTemplateDelete.mutate(salaryTemplate.profile);
-                      window.location.reload();
                     }}
                   >
                     Delete
@@ -122,6 +136,11 @@ function SalaryTemplateList() {
             ))}
           </tbody>
         </table>
+        {salaryTemplateDelete.isLoading && <p>Loading...</p>}
+        {salaryTemplateDelete.isError && (
+          <p>Submit Failed. {JSON.stringify(salaryTemplateDelete.error)}</p>
+        )}
+        {salaryTemplateDelete.isSuccess && <p>Submitted Successfully</p>}
         <div>
           <br />
           <NavLink to={`/home`}>Home</NavLink>

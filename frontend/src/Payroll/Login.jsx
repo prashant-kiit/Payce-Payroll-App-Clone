@@ -10,7 +10,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 function Login() {
   console.log("Login running");
 
-  const { isLoggedIn, setIsLoggedIn } = useAuth();
+  const { isLoggedIn, setIsLoggedIn } = useAuth(true);
 
   const navigate = useNavigate();
 
@@ -93,7 +93,7 @@ function Login() {
                 required: "Password is required",
                 minLength: {
                   value: 5,
-                  message: "Password must have atleast 10 characters",
+                  message: "Password must have atleast 5 characters",
                 },
               })}
               type="text"
@@ -109,10 +109,6 @@ function Login() {
         </div>
       </div>
     );
-
-  setTimeout(() => {
-    navigate("/home");
-  }, 0);
 }
 
 export default Login;

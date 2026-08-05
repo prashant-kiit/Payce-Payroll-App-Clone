@@ -1,7 +1,7 @@
-import { useCallback, useContext } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
 import useAuth from "./customHook/useAuth";
 
 function SalaryComponentList() {
@@ -9,77 +9,69 @@ function SalaryComponentList() {
 
   const { isLoggedIn, validUser } = useAuth();
 
-  const salaryComponents = useQuery({
+  const navigate = useNavigate();
+
+  const [salaryComponents, setSalaryComponents] = useState([]);
+
+  const salaryComponentsGet = useQuery({
     queryKey: ["salaryComponents"],
     queryFn: async () => {
-      return await getSalaryComponents();
+      await getSalaryComponents();
+      return true;
     },
   });
 
-  const getSalaryComponents = useCallback(async () => {
+  const salaryComponentDelete = useMutation({
+    mutationFn: async (name) => {
+      await deleteSalaryComponent(name);
+      await getSalaryComponents();
+    },
+  });
+
+  const getSalaryComponents = async () => {
     const response = await axios.get(
       "http://127.0.0.1:3000/app/salaryComponents",
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
       }
     );
-    console.log(
-      "Status : " + response.status + " - Status Text : " + response.statusText
-    );
+
     console.log(response);
 
-    return response.data;
-  }, []);
+    setSalaryComponents(response.data);
+  };
 
-  const deleteSalaryComponent = useCallback(
-    async (name) => {
-      try {
-        const response = await axios.delete(
-          `http://127.0.0.1:3000/app/salaryComponent/${name}`
-        );
-
-        console.log("DELETE request successful");
-        console.log(
-          "Status : " +
-            response.status +
-            " - Status Text : " +
-            response.statusText +
-            " - Body : " +
-            response.data.data
-        );
-        // console.log(response);
-      } catch (error) {
-        console.log("Client Error");
-        console.log(error);
-        alert(
-          "Status : " +
-            error.response.status +
-            " - Status Text : " +
-            error.response.statusText +
-            " - Body : " +
-            error.response.data.data +
-            " - Message : " +
-            error.message
-        );
+  const deleteSalaryComponent = async (name) => {
+    const response = await axios.delete(
+      `http://127.0.0.1:3000/app/salaryComponent/${name}`,
+      {
+        withCredentials: true,
       }
-    },
-    [name]
-  );
+    );
 
-  if (salaryComponents.isError) {
-    // console.log(salaryComponents.error);
+    console.log(response);
+
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
+  };
+
+  if (salaryComponentsGet.isError) {
     return (
       <div>
         <p>
           {JSON.stringify(
             "Error code = " +
-              salaryComponents.error.response.status +
+              salaryComponentsGet.error.response.status +
               " and message = " +
-              salaryComponents.error.message +
+              salaryComponentsGet.error.message +
               " and body = " +
-              salaryComponents.error.response.data.data
+              salaryComponentsGet.error.response.data.data
           )}
         </p>
         <button
@@ -97,13 +89,13 @@ function SalaryComponentList() {
     );
   }
 
-  if (salaryComponents.isLoading) {
+  if (salaryComponentsGet.isLoading) {
     return <p>Loading...</p>;
   }
 
   if (isLoggedIn)
     return (
-      <>
+      <div>
         <div>
           <h2>Payroll App</h2>
           <p>SALARY COMPONENT LIST</p>
@@ -125,7 +117,7 @@ function SalaryComponentList() {
                 <th key={"amtheader"}>Amount</th>
                 <th key={"actheader"}>Action</th>
               </tr>
-              {salaryComponents.data.map((salaryComponent) => (
+              {salaryComponents?.map((salaryComponent) => (
                 <tr key={`row${salaryComponent.name}`}>
                   <td key={`name${salaryComponent.name}`}>
                     {" "}
@@ -149,8 +141,7 @@ function SalaryComponentList() {
                     <button
                       key={`delete${salaryComponent.name}`}
                       onClick={async () => {
-                        await deleteSalaryComponent(salaryComponent.name);
-                        window.location.reload();
+                        salaryComponentDelete.mutate(salaryComponent.name);
                       }}
                     >
                       Delete
@@ -160,12 +151,17 @@ function SalaryComponentList() {
               ))}
             </tbody>
           </table>
+          {salaryComponentDelete.isLoading && <p>Deleting...</p>}
+          {salaryComponentDelete.isError && (
+            <p>Delete Failed. Error : {salaryComponentDelete.error}</p>
+          )}
+          {salaryComponentDelete.isSuccess && <p>Deleted Successfully</p>}
           <div>
             <br />
             <NavLink to={"/home"}>Home</NavLink>
           </div>
         </div>
-      </>
+      </div>
     );
 }
 

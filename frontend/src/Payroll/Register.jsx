@@ -116,7 +116,7 @@ function Register() {
               required: "Password is required",
               minLength: {
                 value: 5,
-                message: "Password must have atleast 10 characters",
+                message: "Password must have atleast 5 characters",
               },
             })}
             type="text"

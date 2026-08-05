@@ -1,26 +1,29 @@
 import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
 import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateAdder() {
-  console.log("SalaryTemplateAdder Running");
+  console.log("Salary Template Adder Running");
 
   const { isLoggedIn, validUser } = useAuth();
 
-  const [unselectedSalaryComponents, setUnselectedSalaryComponents] = useState(
-    []
-  );
-  const [selectedSalaryComponents, setSelectedSalaryComponents] = useState([]);
+  const navigate = useNavigate();
+
   const [profile, setProfile] = useState("");
   const [basic, setBasic] = useState(0);
   const [ctc, setCTC] = useState(0);
+  const [selectedSalaryComponents, setSelectedSalaryComponents] = useState([]);
+  const [unselectedSalaryComponents, setUnselectedSalaryComponents] = useState(
+    []
+  );
 
   const salaryComponentNames = useQuery({
     queryKey: ["salaryComponentNames"],
     queryFn: async () => {
-      return await getSalaryComponentNames();
+      await getSalaryComponentNames();
+      return true;
     },
   });
 
@@ -38,7 +41,7 @@ function SalaryTemplateAdder() {
     },
   });
 
-  const salaryTemplate = useMutation({
+  const salaryTemplatePost = useMutation({
     mutationFn: async () => {
       await postSalaryTemplate();
     },
@@ -46,33 +49,38 @@ function SalaryTemplateAdder() {
 
   const getSalaryComponentNames = async () => {
     const response = await axios.get(
-      "http://127.0.0.1:3000/app/salaryComponentNames"
+      "http://127.0.0.1:3000/app/salaryComponentNames",
+      {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
     );
 
-    console.log(
-      "Status : " + response.status + " - Status Text : " + response.statusText
-    );
-
-    console.log(response.data);
+    console.log(response);
 
     setUnselectedSalaryComponents(response.data);
-
-    return response.data;
   };
 
   const moveFromUnselectedToSelected = async (salaryComponentName) => {
     const response = await axios.get(
-      `http://127.0.0.1:3000/app/salaryComponent/${salaryComponentName}`
+      `http://127.0.0.1:3000/app/salaryComponent/${salaryComponentName}`,
+      {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
     );
 
-    console.log(
-      "Status : " + response.status + " - Status Text : " + response.statusText
-    );
+    console.log(response);
 
-    console.log(response.data[0]);
-
-    // moveFromUnselectedToSelected(response.data[0]);
-    console.log("Move From Unselected To Selected");
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
 
     let tempSelectedSalaryComponents = selectedSalaryComponents;
     tempSelectedSalaryComponents.push(response.data[0]);
@@ -91,8 +99,6 @@ function SalaryTemplateAdder() {
   };
 
   const moveFromSelectedToUnselected = async (salaryComponent) => {
-    console.log("Move From Selected To Unselected");
-
     let tempUnselectedSalaryComponents = unselectedSalaryComponents;
     tempUnselectedSalaryComponents.push(salaryComponent.name);
 
@@ -119,6 +125,7 @@ function SalaryTemplateAdder() {
         salaryComponents: selectedSalaryComponents,
       },
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -126,12 +133,15 @@ function SalaryTemplateAdder() {
     );
 
     console.log(response);
+
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
   };
 
   const addCTC = async () => {
-    console.log("Add Latest Component in CTC");
-    console.log(selectedSalaryComponents[selectedSalaryComponents.length - 1]);
-
     let tempCTC = ctc;
     let latestSalaryComponent =
       selectedSalaryComponents[selectedSalaryComponents.length - 1];
@@ -144,9 +154,6 @@ function SalaryTemplateAdder() {
   };
 
   const subtractCTC = async (salaryComponent) => {
-    console.log("Subtract Latest Component in CTC");
-    console.log(salaryComponent);
-
     let tempCTC = ctc;
     let latestSalaryComponent = salaryComponent;
     if (latestSalaryComponent.calculationType === "absolute")
@@ -158,10 +165,6 @@ function SalaryTemplateAdder() {
   };
 
   const calculateCTC = async (basic) => {
-    console.log("Add All Components in CTC from basic");
-    console.log(basic);
-    console.log(selectedSalaryComponents);
-
     let tempCTC = Number(basic);
 
     selectedSalaryComponents.map((salaryComponent) => {
@@ -174,28 +177,12 @@ function SalaryTemplateAdder() {
     setCTC(tempCTC);
   };
 
-  if (salaryComponentNames.isLoading) {
-    return (
-      <div>
-        <p>Loading Salary Component Names...</p>
-      </div>
-    );
-  }
-
   if (salaryComponentNames.isError) {
-    console.log(salaryComponentNames.error);
-
     return (
       <div>
         <p>
-          {JSON.stringify(
-            "Error code = " +
-              salaryComponentNames.error.response.status +
-              " and message = " +
-              salaryComponentNames.error.message +
-              " and body = " +
-              salaryComponentNames.error.response.data.data
-          )}
+          Data Fetch Failed. Error :{" "}
+          {JSON.stringify(salaryComponentNames.error)}
         </p>
         <button
           onClick={() => {
@@ -208,45 +195,10 @@ function SalaryTemplateAdder() {
     );
   }
 
-  if (salaryTemplate.isLoading) {
+  if (salaryComponentNames.isLoading) {
     return (
       <div>
-        <p>Loading Salary Template Names...</p>
-      </div>
-    );
-  }
-
-  if (salaryTemplate.isError) {
-    return (
-      <div>
-        <p>{JSON.stringify("Error code = " + salaryTemplate.error)}</p>
-        <button
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Reload
-        </button>
-      </div>
-    );
-  }
-
-  if (salaryTemplate.isSuccess) {
-    return (
-      <div>
-        <p>Salary Template Successful</p>
-        <button
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Add Another Salary Template
-        </button>
-        <br />
-        <br />
-        <div>
-          <NavLink to={`/home/salaryTemplates`}>Salary Template List</NavLink>
-        </div>
+        <p>Loading...</p>
       </div>
     );
   }
@@ -300,7 +252,6 @@ function SalaryTemplateAdder() {
           <select
             id="salaryComponentName"
             onChange={(event) => {
-              // console.log(event.target.value);
               if (event.target.value === "Select") return;
               salaryComponentSelect.mutate(event.target.value);
             }}
@@ -316,7 +267,7 @@ function SalaryTemplateAdder() {
             <p>Salary Component Loading...</p>
           )}
           {salaryComponentSelect.isError && (
-            <p>Error : {JSON.stringify(salaryComponent.error.message)}</p>
+            <p>Error : {JSON.stringify(salaryComponentSelect.error)}</p>
           )}
         </div>
         <div>
@@ -359,11 +310,20 @@ function SalaryTemplateAdder() {
           <button
             onClick={() => {
               if (profile === "") alert("Profile must be filled");
-              salaryTemplate.mutate();
+              salaryTemplatePost.mutate();
             }}
           >
             Submit
           </button>
+        </div>
+        {salaryTemplatePost.isLoading && <p>Loading...</p>}
+        {salaryTemplatePost.isError && (
+          <p>Submit Failed. Error : {salaryTemplatePost.error}</p>
+        )}
+        {salaryTemplatePost.isSuccess && <p>Submitted Successfully</p>}
+        <div>
+          <br />
+          <NavLink to={"/home/salaryTemplates"}>Salary Template List</NavLink>
         </div>
       </div>
     );

@@ -1,14 +1,17 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useNavigate, useParams } from "react-router-dom";
 import useAuth from "./customHook/useAuth";
 
 function SalaryTemplateEditor() {
-  console.log("SalaryTemplateEditor Running");
+  console.log("Salary Template Editor Running");
+
+  const { isLoggedIn, validUser } = useAuth();
+
+  const navigate = useNavigate();
 
   const { profile } = useParams();
-  const { isLoggedIn, validUser } = useAuth();
 
   const [basic, setBasic] = useState(0);
   const [ctc, setCTC] = useState(0);
@@ -17,20 +20,22 @@ function SalaryTemplateEditor() {
     []
   );
 
-  const salaryTemplate = useQuery({
+  const salaryTemplateGet = useQuery({
     queryKey: ["salaryTemplate", profile],
     queryFn: async () => {
-      return await getSalaryTemplate();
+      await getSalaryTemplate();
+      await getSalaryComponents();
+      return true;
     },
   });
 
-  const salaryComponentNames = useQuery({
-    queryKey: ["salaryComponentNames"],
-    enabled: salaryTemplate?.data != null,
-    queryFn: async () => {
-      return await getSalaryComponentNames();
-    },
-  });
+  // const salaryComponentNames = useQuery({
+  //   queryKey: ["salaryComponentNames"],
+  //   enabled: salaryTemplateGet?.data != null,
+  //   queryFn: async () => {
+  //     return await getSalaryComponentNames();
+  //   },
+  // });
 
   const salaryComponentSelect = useMutation({
     mutationFn: async (salaryComponentName) => {
@@ -56,6 +61,7 @@ function SalaryTemplateEditor() {
     const response = await axios.get(
       `http://127.0.0.1:3000/app/salaryTemplate/${profile}`,
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -68,13 +74,14 @@ function SalaryTemplateEditor() {
     setCTC(response.data[0].ctc);
     setSelectedSalaryComponents(response.data[0].salaryComponents);
 
-    return response.data[0];
+    // return response.data[0];
   };
 
-  const getSalaryComponentNames = async () => {
+  const getSalaryComponents = async () => {
     const response = await axios.get(
-      "http://127.0.0.1:3000/app/salaryComponentNames",
+      "http://127.0.0.1:3000/app/salaryComponents",
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -82,61 +89,53 @@ function SalaryTemplateEditor() {
     );
 
     console.log(response);
-    console.log("__");
-    console.log(response.data);
 
-    let tempSalaryComponentNames = [];
-    salaryTemplate?.data?.salaryComponents?.map((salaryComponent) => {
-      tempSalaryComponentNames.push(salaryComponent.name);
-    });
-    console.log(tempSalaryComponentNames);
+    // let tempSalaryComponentNames = [];
+    // selectedSalaryComponents?.map((salaryComponent) => {
+    //   tempSalaryComponentNames.push(salaryComponent.name);
+    // });
 
-    let tempUnselectedSalaryComponent = [];
-    response.data.map((name) => {
-      if (!tempSalaryComponentNames?.includes(name))
-        tempUnselectedSalaryComponent.push(name);
-    });
-    console.log(tempUnselectedSalaryComponent);
-    console.log("__");
+    // let tempUnselectedSalaryComponent = [];
+    // response.data.map((name) => {
+    //   if (!tempSalaryComponentNames?.includes(name))
+    //     tempUnselectedSalaryComponent.push(name);
+    // });
 
-    setUnselectedSalaryComponents(tempUnselectedSalaryComponent);
+    setUnselectedSalaryComponents(response.data);
 
-    return response.data;
+    // return response.data;
   };
 
   const moveFromUnselectedToSelected = async (salaryComponentName) => {
-    const response = await axios.get(
-      `http://127.0.0.1:3000/app/salaryComponent/${salaryComponentName}`
-    );
-
-    console.log(
-      "Status : " + response.status + " - Status Text : " + response.statusText
-    );
-
-    console.log(response.data[0]);
-
-    // moveFromUnselectedToSelected(response.data[0]);
-    console.log("Move From Unselected To Selected");
-
-    let tempSelectedSalaryComponents = selectedSalaryComponents;
-    tempSelectedSalaryComponents.push(response.data[0]);
-
-    let tempUnselectedSalaryComponents = unselectedSalaryComponents;
-    tempUnselectedSalaryComponents.splice(
-      tempUnselectedSalaryComponents.indexOf(response.data[0].name),
-      1
-    );
-
-    console.log(tempSelectedSalaryComponents);
-    console.log(tempUnselectedSalaryComponents);
-
-    setSelectedSalaryComponents(tempSelectedSalaryComponents);
-    setUnselectedSalaryComponents(tempUnselectedSalaryComponents);
+    // const response = await axios.get(
+    //   `http://127.0.0.1:3000/app/salaryComponent/${salaryComponentName}`,
+    //   {
+    //     withCredentials: true,
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //   }
+    // );
+    // console.log(response);
+    // if (response.data.isValid === false) {
+    //   setTimeout(() => {
+    //     navigate("/logout");
+    //   }, 0);
+    // }
+    // let tempSelectedSalaryComponents = selectedSalaryComponents;
+    // tempSelectedSalaryComponents.push(response.data[0]);
+    // let tempUnselectedSalaryComponents = unselectedSalaryComponents;
+    // tempUnselectedSalaryComponents.splice(
+    //   tempUnselectedSalaryComponents.indexOf(response.data[0].name),
+    //   1
+    // );
+    // console.log(tempSelectedSalaryComponents);
+    // console.log(tempUnselectedSalaryComponents);
+    // setSelectedSalaryComponents(tempSelectedSalaryComponents);
+    // setUnselectedSalaryComponents(tempUnselectedSalaryComponents);
   };
 
   const moveFromSelectedToUnselected = async (salaryComponent) => {
-    console.log("Move From Selected To Unselected");
-
     let tempUnselectedSalaryComponents = unselectedSalaryComponents;
     tempUnselectedSalaryComponents.push(salaryComponent.name);
 
@@ -154,9 +153,6 @@ function SalaryTemplateEditor() {
   };
 
   const addCTC = async () => {
-    console.log("Add Latest Component in CTC");
-    console.log(selectedSalaryComponents[selectedSalaryComponents.length - 1]);
-
     let tempCTC = ctc;
     let latestSalaryComponent =
       selectedSalaryComponents[selectedSalaryComponents.length - 1];
@@ -169,9 +165,6 @@ function SalaryTemplateEditor() {
   };
 
   const subtractCTC = async (salaryComponent) => {
-    console.log("Subtract Latest Component in CTC");
-    console.log(salaryComponent);
-
     let tempCTC = ctc;
     let latestSalaryComponent = salaryComponent;
     if (latestSalaryComponent.calculationType === "absolute")
@@ -183,10 +176,6 @@ function SalaryTemplateEditor() {
   };
 
   const calculateCTC = async (basic) => {
-    console.log("Add All Components in CTC from basic");
-    console.log(basic);
-    console.log(selectedSalaryComponents);
-
     let tempCTC = Number(basic);
 
     selectedSalaryComponents.map((salaryComponent) => {
@@ -209,6 +198,7 @@ function SalaryTemplateEditor() {
         salaryComponents: selectedSalaryComponents,
       },
       {
+        withCredentials: true,
         headers: {
           "Content-Type": "application/json",
         },
@@ -216,12 +206,18 @@ function SalaryTemplateEditor() {
     );
 
     console.log(response);
+
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
+    }
   };
 
-  if (salaryTemplatePut.isError) {
+  if (salaryTemplateGet.isError) {
     return (
       <div>
-        <p>Error : {JSON.stringify(salaryTemplatePut.error)}</p>
+        <p>Data Fetch Failed : {JSON.stringify(salaryTemplateGet.error)}</p>
         <button
           onClick={() => {
             window.location.reload();
@@ -233,11 +229,10 @@ function SalaryTemplateEditor() {
     );
   }
 
-  if (salaryTemplatePut.isSuccess) {
+  if (salaryTemplateGet.isLoading) {
     return (
       <div>
-        <p>Salary Template Edited Successfully</p>
-        <NavLink to="/salaryTemplates">Salary Template List</NavLink>
+        <p>Loading...</p>
       </div>
     );
   }
@@ -250,10 +245,11 @@ function SalaryTemplateEditor() {
           <p>SALARY TEMPLATE EDITOR</p>
           <p>User : {validUser}</p>
         </div>
-        {salaryTemplate?.data && (
+        {salaryTemplateGet?.data && (
           <div>
             <label htmlFor="profile">Profile </label>
             <input id="profile" defaultValue={profile} disabled />
+
             <label htmlFor="basic"> Basics {" ($ per month) "}</label>
             <input
               id="basic"
@@ -264,6 +260,7 @@ function SalaryTemplateEditor() {
                 await calculateCTC(event.target.value);
               }}
             />
+
             <label htmlFor="ctc"> CTC </label>
             <input id="ctc" value={ctc} disabled />
           </div>
@@ -276,15 +273,25 @@ function SalaryTemplateEditor() {
           <select
             id="salaryComponentName"
             onChange={(event) => {
-              // console.log(event.target.value);
               if (event.target.value === "Select") return;
+              console.log(event.target.value);
               salaryComponentSelect.mutate(event.target.value);
             }}
           >
             <option key="Select">Select</option>
-            {salaryComponentNames?.data &&
-              unselectedSalaryComponents?.map((salaryComponentName) => (
-                <option key={salaryComponentName}>{salaryComponentName}</option>
+            {salaryTemplateGet?.data &&
+              unselectedSalaryComponents?.map((salaryComponent) => (
+                <option
+                  key={
+                    salaryComponent.name +
+                    salaryComponent.payType +
+                    salaryComponent.calculationType +
+                    salaryComponent.amount
+                  }
+                >
+                  {salaryComponent.name}, {salaryComponent.payType},{" "}
+                  {salaryComponent.calculationType}, {salaryComponent.amount}
+                </option>
               ))}
           </select>
           <br />
@@ -339,6 +346,18 @@ function SalaryTemplateEditor() {
           >
             Submit
           </button>
+        </div>
+        {salaryTemplatePut.isLoading && <p>Loading...</p>}
+        {salaryTemplatePut.isError && (
+          <p>
+            Submit Failed. Error :{" "}
+            {JSON.stringify(salaryTemplatePut.error.message)}
+          </p>
+        )}
+        {salaryTemplatePut.isSuccess && <p>Submitted Successfully</p>}
+        <div>
+          <br />
+          <NavLink to={"/home/salaryTemplates"}>Salary Template List</NavLink>
         </div>
       </div>
     );

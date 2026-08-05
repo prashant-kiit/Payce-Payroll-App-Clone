@@ -37,8 +37,6 @@ function EmployeeList() {
   }, [filterTrigger]);
 
   const getEmployees = async () => {
-    const url = "http://127.0.0.1:3000/app/employees";
-    const queryString = `empId=${empId}&name=${name}&designation=${designation}&department=${department}&email=${email}&minCTC=${minCTC}&maxCTC=${maxCTC}`;
     console.log("Filter Criteria");
     console.log(empId);
     console.log(name);
@@ -47,37 +45,19 @@ function EmployeeList() {
     console.log(email);
     console.log(minCTC);
     console.log(maxCTC);
+    const queryString = `?empId=${empId}&name=${name}&designation=${designation}&department=${department}&email=${email}&minCTC=${minCTC}&maxCTC=${maxCTC}`;
     try {
-      const response = await fetch(url + "?" + queryString, {
-        // ?
-        method: "GET",
+      const response = await axios.get("http://127.0.0.1:3000/app/employees", {
+        withCredentials: true,
         headers: {
-          "Content-Type": "application/json; charset=UTF-8",
+          "Content-Type": "application/json",
         },
       });
 
-      console.log("response");
+      console.log("response-employees");
       console.log(response);
 
-      const data = await response.json();
-      console.log("data");
-      console.log(data);
-
-      if (!response.ok) {
-        alert(
-          "Status : " +
-            response.status +
-            " - " +
-            response.statusText +
-            " - " +
-            data.data
-        );
-        throw new Error(
-          response.status + " - " + response.statusText + " - " + data.data
-        );
-      }
-
-      setEmployees(data);
+      setEmployees(response.data);
       let empIdsSet = new Set();
       let empIdsArray = [];
       let namesSet = new Set();
@@ -88,6 +68,7 @@ function EmployeeList() {
       let departmentsArray = [];
       let emailsSet = new Set();
       let emailsArray = [];
+
       data.map((employee) => {
         if (!empIdsSet.has(employee.empId)) {
           empIdsArray.push(employee.empId);

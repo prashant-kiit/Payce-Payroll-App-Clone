@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import axios from "axios";
 import useAuth from "./customHook/useAuth";
 
 function Organization() {
-  console.log("Organization");
+  console.log("Organization Running");
 
   const { isLoggedIn, validUser } = useAuth();
+
+  const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -19,191 +23,134 @@ function Organization() {
   const [locations, setLocations] = useState([]);
   const [dialcodes, setDialCodes] = useState([]);
   const [lock, setLock] = useState(true);
-  const [status, setStatus] = useState(false);
 
-  useEffect(() => {
-    (async () => {
+  const organizationGet = useQuery({
+    queryKey: ["organization"],
+    queryFn: async () => {
       await getIndustrys();
       await getLocations();
       await getDailCodes();
       await getStoredOrganization();
-    })();
-  }, []);
+      return true;
+    },
+  });
 
-  const getIndustrys = useCallback(async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:3000/app/industrys", {
-        method: "GET",
+  const organizationPost = useMutation({
+    mutationFn: async () => {
+      await postOrganization();
+    },
+  });
+
+  const getIndustrys = async () => {
+    const response = await axios.get("http://127.0.0.1:3000/app/industrys", {
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+    });
+
+    console.log(response);
+
+    setIndustrys(response.data);
+  };
+
+  const getLocations = async () => {
+    const response = await axios.get("http://127.0.0.1:3000/app/locations", {
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+    });
+
+    console.log(response);
+
+    setLocations(response.data);
+  };
+
+  const getDailCodes = async () => {
+    const response = await axios.get("http://127.0.0.1:3000/app/dialcodes", {
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+    });
+
+    console.log(response);
+
+    setDialCodes(response.data);
+  };
+
+  const getStoredOrganization = async () => {
+    const response = await axios.get("http://127.0.0.1:3000/app/organization", {
+      withCredentials: true,
+      headers: {
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+    });
+
+    console.log(response);
+
+    setName(response.data[0].name);
+    setIndustry(response.data[0].industry);
+    setLocation(response.data[0].location);
+    setAddress(response.data[0].address);
+    setDialCode(response.data[0].dialCode);
+    setPhone(response.data[0].phone);
+    setEmail(response.data[0].email);
+    setDescription(response.data[0].description);
+  };
+
+  const postOrganization = async () => {
+    const response = await axios.post(
+      "http://127.0.0.1:3000/app/organization",
+      {
+        name: name,
+        industry: industry,
+        location: location,
+        address: address,
+        dialCode: dialCode,
+        phone: phone,
+        email: email,
+        description: description,
+      },
+      {
+        withCredentials: true,
         headers: {
-          "Content-Type": "application/json; charset=UTF-8",
+          "Content-Type": "application/json",
         },
-      });
-
-      console.log("response");
-      console.log(response);
-
-      if (!response.ok) {
-        alert("Status : " + response.status + " - " + response.statusText);
-        throw new Error(response.status + " - " + response.statusText);
       }
+    );
 
-      const data = await response.json();
-      console.log("data");
-      console.log(data);
+    console.log(response);
 
-      setIndustrys(data);
-    } catch (error) {
-      console.log("Client-Error");
-      console.log(error);
+    if (response.data.isValid === false) {
+      setTimeout(() => {
+        navigate("/logout");
+      }, 0);
     }
-  }, []);
+  };
 
-  const getLocations = useCallback(async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:3000/app/locations", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-      });
-
-      console.log("response");
-      console.log(response);
-
-      if (!response.ok) {
-        alert("Status : " + response.status + " - " + response.statusText);
-        throw new Error(response.status + " - " + response.statusText);
-      }
-
-      const data = await response.json();
-      console.log("data");
-      console.log(data);
-
-      setLocations(data);
-    } catch (error) {
-      console.log("Client-Error");
-      console.log(error);
-    }
-  }, []);
-
-  const getDailCodes = useCallback(async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:3000/app/dialcodes", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-      });
-
-      console.log("response");
-      console.log(response);
-
-      if (!response.ok) {
-        alert("Status : " + response.status + " - " + response.statusText);
-        throw new Error(response.status + " - " + response.statusText);
-      }
-
-      const data = await response.json();
-      console.log("data");
-      console.log(data);
-
-      setDialCodes(data);
-    } catch (error) {
-      console.log("Client-Error");
-      console.log(error);
-    }
-  }, []);
-
-  const getStoredOrganization = useCallback(async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:3000/app/organization", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-      });
-
-      console.log("response");
-      console.log(response);
-
-      if (!response.ok) {
-        alert("Status : " + response.status + " - " + response.statusText);
-        throw new Error(response.status + " - " + response.statusText);
-      }
-
-      const data = await response.json();
-      console.log("data");
-      console.log(data);
-
-      setName(data[0].name);
-      setIndustry(data[0].industry);
-      setLocation(data[0].location);
-      setAddress(data[0].address);
-      setDialCode(data[0].dialCode);
-      setPhone(data[0].phone);
-      setEmail(data[0].email);
-      setDescription(data[0].description);
-    } catch (error) {
-      console.log("Client-Error");
-      console.log(error);
-    }
-  }, []);
-
-  const postOrganization = useCallback(async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:3000/app/organization", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
-        body: JSON.stringify({
-          name: name,
-          industry: industry,
-          location: location,
-          address: address,
-          dialCode: dialCode,
-          phone: phone,
-          email: email,
-          description: description,
-        }),
-      });
-
-      console.log("response");
-      console.log(response);
-      console.log("data");
-      const data = await response.json();
-      console.log(data.data);
-
-      if (!response.ok) {
-        alert(
-          "Status : " +
-            response.status +
-            " - " +
-            response.statusText +
-            " - " +
-            data.data
-        );
-        throw new Error(
-          response.status + " - " + response.statusText + " - " + data.data
-        );
-      } else {
-        setStatus(true);
-      }
-    } catch (error) {
-      console.log("Client-Error");
-      console.log(error);
-    }
-  }, [name, industry, location, address, dialCode, phone, email, description]);
-
-  if (status) {
+  if (organizationGet.isError) {
     return (
       <div>
-        <div>
-          <p>New Organization Profile Submitted</p>
-        </div>
-        <div>
-          <NavLink to={"/home"}>Home</NavLink>
-        </div>
+        <p>Data Fetch Failed. {JSON.stringify(organizationGet.error)}</p>
+        <button
+          onClick={() => {
+            window.location.reload();
+          }}
+        >
+          Reload
+        </button>
+        <br />
+        <NavLink to={"/home/organization"}>Edit Organizaton</NavLink>
+      </div>
+    );
+  }
+
+  if (organizationGet.isLoading) {
+    return (
+      <div>
+        <p>Loading...</p>;
       </div>
     );
   }
@@ -328,7 +275,7 @@ function Organization() {
             name="submit-button"
             onClick={() => {
               if (lock) {
-                postOrganization();
+                organizationPost.mutate();
               } else {
                 alert("Save before Submitting");
               }
@@ -345,6 +292,15 @@ function Organization() {
           >
             {lock ? "Edit" : "Save"}
           </button>
+          {organizationPost.isLoading && <p>Loading...</p>}
+          {organizationPost.isError && (
+            <p>Submit Error. {JSON.stringify(organizationPost.error)}</p>
+          )}
+          {organizationPost.isSuccess && <p>Submitted Successfully</p>}
+        </div>
+        <div>
+          <br />
+          <NavLink to={"/home"}>Home</NavLink>
         </div>
       </div>
     );

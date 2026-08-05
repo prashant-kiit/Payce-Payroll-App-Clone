@@ -1,12 +1,15 @@
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import useAuth from "./customHook/useAuth";
 
 function SalaryComponentEditor() {
-  console.log("SalaryComponentEditor Renders");
+  console.log("Salary Component Editor Running");
 
   const { isLoggedIn, validUser } = useAuth();
+
+  const navigate = useNavigate();
 
   const { name } = useParams();
 
@@ -15,61 +18,66 @@ function SalaryComponentEditor() {
     handleSubmit,
     getValues,
     setError,
-    formState: { errors, isSubmitting, isSubmitted, isSubmitSuccessful },
+    setValue,
+    formState: { errors },
   } = useForm({
-    defaultValues: async () => {
-      const defaultData = await getSalaryComponent(name);
-      return {
-        name: defaultData.name,
-        payType: defaultData.payType,
-        calculationType: defaultData.calculationType,
-        amount: defaultData.amount,
-      };
+    // defaultValues: async () => {
+    //   const defaultData = await getSalaryComponent(name);
+    //   return {
+    //     name: defaultData.name,
+    //     payType: defaultData.payType,
+    //     calculationType: defaultData.calculationType,
+    //     amount: defaultData.amount,
+    //   };
+    // },
+  });
+
+  const salaryComponentGet = useQuery({
+    queryKey: ["salaryComponent", name],
+    queryFn: async () => {
+      await getSalaryComponent(name);
+      return true;
+    },
+  });
+
+  const salaryComponentPut = useMutation({
+    mutationFn: async () => {
+      await putSalaryComponent();
     },
   });
 
   const getSalaryComponent = async (name) => {
-    try {
-      const response = await axios.get(
-        `http://127.0.0.1:3000/app/salaryComponent/${name}`
-      );
+    // try {
+    const response = await axios.get(
+      `http://127.0.0.1:3000/app/salaryComponent/${name}`,
+      {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
-      console.log(
-        "Status : " +
-          response.status +
-          " - Status Text : " +
-          response.statusText
-      );
+    console.log(response);
 
-      console.log(response.data);
+    setValue("name", response.data[0].name);
+    setValue("payType", response.data[0].payType);
+    setValue("calculationType", response.data[0].calculationType);
+    setValue("amount", response.data[0].amount);
 
-      response.data.map((x) => {
-        console.log(x.name);
-        console.log(x.payType);
-        console.log(x.calculationType);
-        console.log(x.amount);
-      });
-
-      return response.data[0];
-    } catch (error) {
-      console.log("Client Error");
-      console.log(error);
-      setError("deleteError", {
-        type: "custom",
-        message: `Status = ${error.response.status}, Status Text = ${error.response.statusText}, Error Message = ${error.message} and Error Body = ${error.response.data.data}`,
-      });
-    }
+    // return response.data[0];
+    // } catch (error) {
+    //   console.log("Client Error");
+    //   console.log(error);
+    //   setError("deleteError", {
+    //     type: "custom",
+    //     message: `Status = ${error.response.status}, Status Text = ${error.response.statusText}, Error Message = ${error.message} and Error Body = ${error.response.data.data}`,
+    //   });
+    // }
   };
 
   const putSalaryComponent = async () => {
     try {
-      console.log({
-        name: getValues("name"),
-        payType: getValues("payType"),
-        calculationType: getValues("calculationType"),
-        amount: getValues("amount"),
-      });
-
       const response = await axios.put(
         "http://127.0.0.1:3000/app/salaryComponent",
         {
@@ -79,18 +87,20 @@ function SalaryComponentEditor() {
           amount: getValues("amount"),
         },
         {
+          withCredentials: true,
           headers: {
             "Content-Type": "application/json",
           },
         }
       );
 
-      console.log(isSubmitted);
-      console.log(isSubmitSuccessful);
-      console.log("PUT request successful");
-      console.log(
-        `Status = ${response.status}, Status Text = ${response.statusText} and Body = ${response.data.data}`
-      );
+      console.log(response);
+
+      if (response.data.isValid === false) {
+        setTimeout(() => {
+          navigate("/logout");
+        }, 0);
+      }
     } catch (error) {
       console.log("Client Error");
       console.log(error);
@@ -101,38 +111,27 @@ function SalaryComponentEditor() {
     }
   };
 
-  if (errors.deleteError) {
+  if (salaryComponentGet.isError) {
     return (
       <div>
-        {errors.deleteError && (
-          <p>Error : {JSON.stringify(errors.deleteError.message)}</p>
-        )}
-
+        <p>Data Fetch Failed. {JSON.stringify(salaryComponentGet.error)}</p>
+        <button
+          onClick={() => {
+            window.location.reload();
+          }}
+        >
+          Reload
+        </button>
         <br />
-        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
+        <NavLink to={"/home/organization"}>Edit Organizaton</NavLink>
       </div>
     );
   }
 
-  if (errors.putError) {
+  if (salaryComponentGet.isLoading) {
     return (
       <div>
-        {errors.putError && (
-          <p>Error : {JSON.stringify(errors.putError.message)}</p>
-        )}
-
-        <br />
-        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
-      </div>
-    );
-  }
-
-  if (isSubmitSuccessful) {
-    return (
-      <div>
-        <p>Form submitted successfully</p>
-        <br />
-        <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
+        <p>Loading...</p>
       </div>
     );
   }
@@ -146,7 +145,11 @@ function SalaryComponentEditor() {
           <p>User : {validUser}</p>
         </div>
         <div>
-          <form onSubmit={handleSubmit(putSalaryComponent)}>
+          <form
+            onSubmit={handleSubmit(() => {
+              salaryComponentPut.mutate();
+            })}
+          >
             <label htmlFor="name">Component Name</label>
             <br />
             <input
@@ -192,10 +195,19 @@ function SalaryComponentEditor() {
             <br />
             {errors.amount && <p>Error : {errors.amount.message}</p>}
 
-            <button disabled={isSubmitting} type="submit">
-              Submit
-            </button>
+            <button type="submit">Submit</button>
           </form>
+        </div>
+        {salaryComponentPut.isPending && <p>Loading...</p>}
+        {salaryComponentPut.isError && (
+          <p>
+            Submit Failed. Error : {JSON.stringify(salaryComponentPut.error)}
+          </p>
+        )}
+        {salaryComponentPut.isSuccess && <p>Submitted Successfully</p>}
+        <div>
+          <br />
+          <NavLink to={`/home/salaryComponents`}>Salary Component List</NavLink>
         </div>
       </div>
     );
